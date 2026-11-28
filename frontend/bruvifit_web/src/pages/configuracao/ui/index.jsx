@@ -6,7 +6,52 @@ import { Button } from '../../../components/ui/Button.jsx'
 import { StatusPanel } from '../../../components/ui/StatusPanel.jsx'
 import { TextField } from '../../../components/ui/TextField.jsx'
 import { useSettings } from '../model/use-settings.js'
+import { apiClient } from '../../../shared/api/axios-client.js'
 import styles from './settings.module.css'
+
+function EmailNotificationPreference() {
+  const [enabled, setEnabled] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    const timer = window.setTimeout(() => {
+      apiClient.get('/api/auth/me/notificacoes-email')
+        .then(({ data }) => { if (active) setEnabled(Boolean(data?.habilitadas)) })
+        .catch(() => { if (active) setError('Não foi possível carregar essa preferência.') })
+        .finally(() => { if (active) setLoading(false) })
+    }, 0)
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [])
+
+  async function toggle() {
+    if (loading || saving) return
+    setSaving(true)
+    setError('')
+    try {
+      const { data } = await apiClient.put('/api/auth/me/notificacoes-email', { habilitadas: !enabled })
+      setEnabled(Boolean(data?.habilitadas))
+    } catch {
+      setError('Não foi possível salvar a preferência. Tente novamente.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return <>
+    <div className={styles.preference}>
+      <div><strong id="email-alert-label">Notificações por e-mail</strong><span id="email-alert-description">Receba um e-mail quando um produto atingir ou ficar abaixo do estoque mínimo.</span></div>
+      <button type="button" role="switch" aria-checked={enabled} aria-labelledby="email-alert-label"
+        aria-describedby="email-alert-description" disabled={loading || saving} onClick={toggle}
+        className={`${styles.switch} ${enabled ? styles.switchOn : ''}`}>
+        <span className={styles.knob} />
+      </button>
+    </div>
+    {error && <p className={styles.helper} role="alert">{error}</p>}
+  </>
+}
 
 export function SettingsPage() {
   const navigate = useNavigate()
@@ -62,15 +107,12 @@ export function SettingsPage() {
       <h2 id="notifications-title">Alertas e notificações</h2>
       <div className={styles.grid2}>
         <div className={styles.preference}>
-          <div><strong id="system-alert-label">Alertas no sistema</strong><span id="system-alert-description">Receba alertas no sistema quando produtos estiverem com estoque baixo ou indisponíveis.</span></div>
-          <button type="button" role="switch" aria-checked="false" aria-labelledby="system-alert-label" aria-describedby="system-alert-description notifications-unavailable" disabled className={styles.switch}><span className={styles.knob} /></button>
+          <div><strong id="system-alert-label">Alertas no sistema</strong><span id="system-alert-description">Alertas de estoque baixo aparecem no sino de notificações.</span></div>
+          <button type="button" role="switch" aria-checked="true" aria-labelledby="system-alert-label" aria-describedby="system-alert-description" disabled className={`${styles.switch} ${styles.switchOn}`}><span className={styles.knob} /></button>
         </div>
-        <div className={styles.preference}>
-          <div><strong id="email-alert-label">Notificações por e-mail</strong><span id="email-alert-description">Receba alertas quando produtos estiverem com estoque baixo ou indisponíveis.</span></div>
-          <button type="button" role="switch" aria-checked="false" aria-labelledby="email-alert-label" aria-describedby="email-alert-description notifications-unavailable" disabled className={styles.switch}><span className={styles.knob} /></button>
-        </div>
+        <EmailNotificationPreference />
       </div>
-      <p id="notifications-unavailable" className={styles.helper}>Estas funcionalidades ainda não estão disponíveis.</p>
+      <p className={styles.helper}>A preferência é salva na sua conta. Desativá-la interrompe novos envios; alertas internos continuam no sino.</p>
     </section>
   </main>
 }

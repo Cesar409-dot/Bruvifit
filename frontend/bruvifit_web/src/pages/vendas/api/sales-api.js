@@ -12,7 +12,7 @@ export function salesError(error) {
   const status = error?.response?.status
   const data = error?.response?.data
   if (status === 401) return 'Sua sessão expirou. Entre novamente.'
-  if (status === 403) return 'Você não tem permissão para realizar esta operação.'
+  if (status === 403) return data?.message || 'Você não tem permissão para realizar esta operação.'
   if (status === 404) return 'Pedido, cliente ou produto não encontrado. Atualize os dados.'
   if (status === 409) return data?.message || 'O pedido ou estoque foi alterado. Atualize antes de continuar.'
   if (status === 400) return data?.message || (data && typeof data === 'object' ? Object.values(data).filter((v) => typeof v === 'string').join(' ') : '') || 'Confira os dados informados.'

@@ -11,6 +11,8 @@
 .preference strong { font: 700 14px/1.4 var(--fonte-corpo); }
 .preference span:not(.knob) { color: var(--cor-texto-secundario); font-size: 12px; line-height: 1.4; }
 .switch { display: inline-flex; width: 44px; height: 26px; flex: 0 0 44px; align-items: center; padding: 3px; border: 0; border-radius: 999px; background: var(--cor-borda); cursor: pointer; transition: background .15s ease; }
+.switchOn { background: var(--cor-primaria); }
+.switchOn .knob { transform: translateX(18px); }
 .knob { width: 20px; height: 20px; border-radius: 50%; background: var(--cor-superficie); box-shadow: var(--sombra-card); transition: transform .15s ease; }
 .switch:focus-visible { outline: var(--foco); outline-offset: var(--foco-offset); }
 .switch:disabled { cursor: not-allowed; }
