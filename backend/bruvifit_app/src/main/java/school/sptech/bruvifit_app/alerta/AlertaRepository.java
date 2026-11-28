@@ -23,6 +23,7 @@ public interface AlertaRepository extends JpaRepository<Alerta, Integer> {
     List<Alerta> findByUsuarioIdOrderByCriadoEmDesc(Integer usuarioId);
     long countByUsuarioIdAndAtivoTrue(Integer usuarioId);
     long countByUsuarioIdAndAtivoTrueAndLidaFalse(Integer usuarioId);
+    List<Alerta> findByUsuarioIdAndAtivoTrueAndEmailEnviadoFalseAndProdutoIdIsNotNull(Integer usuarioId);
 
     @Query("select count(a) from Alerta a where a.usuarioId = (select u.id from Usuario u where u.email = :email) and a.ativo = true")
     long countAtivosDoUsuarioPorEmail(@Param("email") String email);

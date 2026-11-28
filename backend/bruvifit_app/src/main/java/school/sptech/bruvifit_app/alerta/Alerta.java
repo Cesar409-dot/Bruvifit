@@ -41,6 +41,9 @@ public class Alerta {
     @Column(name = "lida", nullable = false)
     private Boolean lida = false;
 
+    @Column(name = "email_enviado", nullable = false)
+    private Boolean emailEnviado = false;
+
     public Alerta() {
     }
 
@@ -107,4 +110,6 @@ public class Alerta {
     public void setProdutoId(Integer produtoId) { this.produtoId = produtoId; }
     public Boolean getLida() { return lida; }
     public void setLida(Boolean lida) { this.lida = lida; }
+    public Boolean getEmailEnviado() { return emailEnviado; }
+    public void setEmailEnviado(Boolean emailEnviado) { this.emailEnviado = emailEnviado; }
 }

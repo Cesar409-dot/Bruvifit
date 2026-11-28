@@ -31,7 +31,7 @@ class AuthSessionTest {
         when(repo.isAccessSessionValid(any(),any(),any())).thenAnswer(a->{RefreshToken t=tokens.get(a.getArgument(0));return t!=null&&!t.isRevoked()&&t.getExpiresAt().isAfter(a.getArgument(2))&&Boolean.TRUE.equals(t.getUsuario().getAtivo())&&Boolean.TRUE.equals(t.getUsuario().getAprovado())&&t.getUsuario().getEmail().equals(a.getArgument(1));});
         UserDetailsService details=email->User.withUsername(email).password("unused").roles("GERENTE").build();
         filter=new JwtAuthenticationFilter(jwt,details,repo);
-        controller=new AuthController(auth,sessions,users,mock(school.sptech.bruvifit_app.usuario.UsuarioService.class),false,"Lax");
+        controller=new AuthController(auth,sessions,users,mock(school.sptech.bruvifit_app.usuario.UsuarioService.class),mock(school.sptech.bruvifit_app.alerta.AlertaService.class),false,"Lax");
     }
     @AfterEach void clear() { SecurityContextHolder.clearContext(); }
     boolean authenticated(String token)throws Exception {
@@ -68,7 +68,7 @@ class AuthSessionTest {
         var manager=mock(org.springframework.security.authentication.AuthenticationManager.class);
         when(manager.authenticate(any())).thenReturn(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(User.withUsername(user.getEmail()).password("unused").roles("GERENTE").build(),"unused",List.of()));
         var service=new AuthService(manager,jwt,users);var refresh=new RefreshTokenService(repo,service,2592000000L);
-        var endpoint=new AuthController(service,refresh,users,mock(school.sptech.bruvifit_app.usuario.UsuarioService.class),true,"Lax");
+        var endpoint=new AuthController(service,refresh,users,mock(school.sptech.bruvifit_app.usuario.UsuarioService.class),mock(school.sptech.bruvifit_app.alerta.AlertaService.class),true,"Lax");
         var request=new school.sptech.bruvifit_app.auth.request.LoginRequest();request.setEmail(user.getEmail());request.setSenha("testing-only");
         var response=endpoint.login(request);
         assertNotNull(jwt.getSessionId(response.getBody().getToken()));

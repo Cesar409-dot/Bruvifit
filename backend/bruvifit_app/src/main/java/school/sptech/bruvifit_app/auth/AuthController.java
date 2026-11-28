@@ -13,6 +13,7 @@ import school.sptech.bruvifit_app.auth.request.LoginRequest;
 import school.sptech.bruvifit_app.auth.response.LoginResponse;
 import school.sptech.bruvifit_app.security.RefreshTokenService;
 import school.sptech.bruvifit_app.usuario.UsuarioRepository;
+import school.sptech.bruvifit_app.alerta.AlertaService;
 
 import java.time.Duration;
 
@@ -24,6 +25,7 @@ public class AuthController {
     private final RefreshTokenService refreshTokenService;
     private final UsuarioRepository usuarioRepository;
     private final school.sptech.bruvifit_app.usuario.UsuarioService usuarioService;
+    private final AlertaService alertaService;
     private final boolean secureCookie;
     private final String sameSite;
 
@@ -32,12 +34,14 @@ public class AuthController {
             RefreshTokenService refreshTokenService,
             UsuarioRepository usuarioRepository,
             school.sptech.bruvifit_app.usuario.UsuarioService usuarioService,
+            AlertaService alertaService,
             @Value("${auth.cookie.secure:true}") boolean secureCookie,
             @Value("${auth.cookie.same-site:Lax}") String sameSite) {
         this.authService = authService;
         this.refreshTokenService = refreshTokenService;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
+        this.alertaService = alertaService;
         this.secureCookie = secureCookie;
         this.sameSite = sameSite;
     }
@@ -88,6 +92,24 @@ public class AuthController {
         var u=currentUser(auth);
         return java.util.Map.of("usuarioId",u.getId(),"nome",u.getNome(),"email",u.getEmail(),
                 "roles",java.util.List.of("ROLE_"+u.getCargo().name()));
+    }
+
+    public record EmailNotificationsRequest(@jakarta.validation.constraints.NotNull Boolean habilitadas) {}
+
+    @GetMapping("/me/notificacoes-email")
+    public java.util.Map<String, Boolean> emailNotifications(org.springframework.security.core.Authentication auth) {
+        return java.util.Map.of("habilitadas", Boolean.TRUE.equals(currentUser(auth).getNotificacoesEmail()));
+    }
+
+    @PutMapping("/me/notificacoes-email")
+    public java.util.Map<String, Boolean> updateEmailNotifications(
+            @Valid @RequestBody EmailNotificationsRequest request,
+            org.springframework.security.core.Authentication auth) {
+        var usuario = currentUser(auth);
+        usuario.setNotificacoesEmail(request.habilitadas());
+        usuarioRepository.save(usuario);
+        if (Boolean.TRUE.equals(request.habilitadas())) alertaService.processarAlertasPendentes(usuario.getId());
+        return java.util.Map.of("habilitadas", usuario.getNotificacoesEmail());
     }
 
     public record ProfileRequest(

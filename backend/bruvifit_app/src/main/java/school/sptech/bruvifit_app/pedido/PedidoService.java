@@ -2,6 +2,9 @@ package school.sptech.bruvifit_app.pedido;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import school.sptech.bruvifit_app.alerta.ResendEmailService;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.Pageable;
 import school.sptech.bruvifit_app.exception.*;
@@ -27,16 +30,17 @@ public class PedidoService {
     private final EstoqueService estoque;
     private final EstoqueRepository movimentos;
     private final FinanceiroRepository financeiros;
+    private final ResendEmailService emailService;
     private static final BigDecimal MAX_TOTAL = new BigDecimal("99999999.99");
     public static final List<String> STATUS = List.of("PENDENTE", "EM_ANDAMENTO", "CONCLUIDO", "ENTREGUE");
     public static final List<String> PAGAMENTOS = List.of("PIX", "Cartão", "Dinheiro", "Crédito", "Débito");
 
     public PedidoService(PedidoRepository repository, ItemPedidoRepository itens, ItemPedidoService itemService,
             ClienteRepository clientes, UsuarioRepository usuarios, EstoqueService estoque,
-            EstoqueRepository movimentos, FinanceiroRepository financeiros) {
+            EstoqueRepository movimentos, FinanceiroRepository financeiros, ResendEmailService emailService) {
         this.repository = repository; this.itens = itens; this.itemService = itemService;
         this.clientes = clientes; this.usuarios = usuarios; this.estoque = estoque;
-        this.movimentos = movimentos; this.financeiros = financeiros;
+        this.movimentos = movimentos; this.financeiros = financeiros; this.emailService = emailService;
     }
     @Transactional(readOnly = true)
     public List<PedidoResponse> listar() {
@@ -126,15 +130,22 @@ public class PedidoService {
     @Transactional
     public Pedido cadastrarComItens(PedidoComItensRequest r) {
         String chave = uuid(r.getChaveRequisicao());
-        Usuario ator = usuarioAtual(r.getUsuarioId());
+        // O responsável é sempre derivado do JWT; usuarioId do corpo não é autoridade.
+        Usuario ator = usuarioAtual(null);
         String requisicaoHash = hash(Arrays.asList(ator.getId(), r));
         var existente = repository.findByChaveRequisicao(chave);
         if (existente.isPresent()) {
             if (!requisicaoHash.equals(existente.get().getRequisicaoHash())) throw new ConflitoDeDadosException("Chave do pedido já usada com outros dados.");
             return existente.get();
         }
-        validarItens(r); clienteAtivo(r.getClienteId());
+        validarItens(r); Cliente cliente = clienteAtivo(r.getClienteId());
         var produtos = bloquearProdutos(r.getItens().stream().map(PedidoComItensRequest.ItemPedidoResumidoRequest::getProdutoId).collect(java.util.stream.Collectors.toSet()));
+        boolean administrador = ator.getCargo() == Usuario.Cargo.ADMINISTRADOR;
+        for (Produto produto : produtos.values()) {
+            if (!administrador && !Objects.equals(produto.getResponsavelId(), ator.getId())) {
+                throw new OperacaoNaoPermitidaException("A venda só pode incluir produtos da loja do usuário autenticado.");
+            }
+        }
         Pedido p = new Pedido(); preencher(p, r); p.setUsuarioId(ator.getId()); p.setValorTotal(BigDecimal.ZERO);
         p.setChaveRequisicao(chave); p.setRequisicaoHash(requisicaoHash); p = repository.saveAndFlush(p);
         BigDecimal total = BigDecimal.ZERO;
@@ -146,7 +157,31 @@ public class PedidoService {
             estoque.movimentarPedido(produto.getId(), "SAIDA", item.getQuantidade(), p.getId(), "Cadastro do pedido");
             itens.save(item); total = total.add(item.getSubtotal());
         }
-        p.setValorTotal(totalValido(total)); return repository.save(p);
+        p.setValorTotal(totalValido(total));
+        Pedido pedidoSalvo = repository.save(p);
+        if (Boolean.TRUE.equals(ator.getNotificacoesEmail())) {
+            var itensEmail = r.getItens().stream().map(linha -> {
+                Produto produto = produtos.get(linha.getProdutoId());
+                return new ResendEmailService.ItemEmailVenda(produto.getNome(), linha.getQuantidade());
+            }).toList();
+            String destinatario = ator.getEmail();
+            String nomeCliente = cliente.getNome();
+            BigDecimal totalEmail = pedidoSalvo.getValorTotal();
+            var dataEmail = pedidoSalvo.getDataPedido();
+            Integer pedidoId = pedidoSalvo.getId();
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    boolean enviado = emailService.enviarNovaVenda(destinatario, nomeCliente, itensEmail,
+                            totalEmail, dataEmail);
+                    if (!enviado) {
+                        org.slf4j.LoggerFactory.getLogger(PedidoService.class).warn(
+                                "Pedido {} foi salvo, mas o e-mail de nova venda não foi enviado.", pedidoId);
+                    }
+                }
+            });
+        }
+        return pedidoSalvo;
     }
     private void validarEdicao(Pedido p, List<Financeiro> vinculos) {
         if (statusFinal(p.getStatus())) throw new ConflitoDeDadosException("Pedido finalizado ou cancelado não pode ser editado.");
@@ -204,7 +239,7 @@ public class PedidoService {
     }
     @Transactional
     public Pedido cadastrar(PedidoRequest r) {
-        clienteAtivo(r.getClienteId()); Usuario ator = usuarioAtual(r.getUsuarioId()); validarPagamento(r.getFormaPagamento());
+        clienteAtivo(r.getClienteId()); Usuario ator = usuarioAtual(null); validarPagamento(r.getFormaPagamento());
         if (!"PENDENTE".equals(normalizarStatus(r.getStatus()))) throw new IllegalArgumentException("Pedido sem itens deve iniciar PENDENTE.");
         Pedido p = new Pedido(); p.setClienteId(r.getClienteId()); p.setUsuarioId(ator.getId()); p.setDataPedido(r.getDataPedido());
         p.setFormaPagamento(r.getFormaPagamento()); p.setPrazoPagamento(r.getPrazoPagamento()); p.setStatus("PENDENTE"); p.setValorTotal(BigDecimal.ZERO); return repository.save(p);

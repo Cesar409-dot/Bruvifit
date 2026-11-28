@@ -44,6 +44,9 @@ public class Usuario {
     @Column(name = "aprovado", nullable = false)
     private Boolean aprovado = true;
 
+    @Column(name = "notificacoes_email", nullable = false)
+    private Boolean notificacoesEmail = false;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 
@@ -136,6 +139,9 @@ public class Usuario {
     public void setAprovado(Boolean aprovado) {
         this.aprovado = aprovado;
     }
+
+    public Boolean getNotificacoesEmail() { return notificacoesEmail; }
+    public void setNotificacoesEmail(Boolean notificacoesEmail) { this.notificacoesEmail = notificacoesEmail; }
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;

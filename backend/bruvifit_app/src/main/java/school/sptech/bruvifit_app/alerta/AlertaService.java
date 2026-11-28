@@ -19,11 +19,14 @@ public class AlertaService {
     private final AlertaRepository repository;
     private final ProdutoRepository produtos;
     private final UsuarioRepository usuarios;
+    private final ResendEmailService emailService;
 
-    public AlertaService(AlertaRepository repository, ProdutoRepository produtos, UsuarioRepository usuarios) {
+    public AlertaService(AlertaRepository repository, ProdutoRepository produtos, UsuarioRepository usuarios,
+                         ResendEmailService emailService) {
         this.repository = repository;
         this.produtos = produtos;
         this.usuarios = usuarios;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -61,10 +64,31 @@ public class AlertaService {
                 alerta.setCriadoEm(LocalDateTime.now());
                 alerta.setAtivo(true);
                 alerta.setLida(false);
-                repository.save(alerta);
+                alerta.setEmailEnviado(false);
+                alerta = repository.save(alerta);
+                tentarEnviarEmail(alerta, produto);
             }
         } else if (alerta != null && Boolean.TRUE.equals(alerta.getAtivo())) {
             alerta.setAtivo(false);
+            repository.save(alerta);
+        }
+    }
+
+    @Transactional
+    public void processarAlertasPendentes(Integer usuarioId) {
+        var usuario = usuarios.findById(usuarioId).orElse(null);
+        if (usuario == null || !Boolean.TRUE.equals(usuario.getNotificacoesEmail())) return;
+        repository.findByUsuarioIdAndAtivoTrueAndEmailEnviadoFalseAndProdutoIdIsNotNull(usuarioId).forEach(alerta ->
+                produtos.findById(alerta.getProdutoId()).ifPresent(produto -> tentarEnviarEmail(alerta, produto)));
+    }
+
+    private void tentarEnviarEmail(Alerta alerta, Produto produto) {
+        if (Boolean.TRUE.equals(alerta.getEmailEnviado())) return;
+        var usuario = usuarios.findById(alerta.getUsuarioId()).orElse(null);
+        if (usuario == null || !Boolean.TRUE.equals(usuario.getNotificacoesEmail())) return;
+        if (emailService.enviarAlertaEstoqueBaixo(usuario.getEmail(), produto.getNome(),
+                produto.getSaldoEstoque(), produto.getEstoqueMinimo())) {
+            alerta.setEmailEnviado(true);
             repository.save(alerta);
         }
     }
