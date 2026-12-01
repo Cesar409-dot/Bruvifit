@@ -15,6 +15,7 @@
         senha_hash VARCHAR(255) NOT NULL,
         ativo TINYINT NOT NULL DEFAULT 1,
         aprovado TINYINT NOT NULL DEFAULT 1,
+        notificacoes_email TINYINT NOT NULL DEFAULT 0,
         cargo VARCHAR(20) NOT NULL DEFAULT 'VENDEDOR',
         criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         atualizado_em DATETIME,
@@ -297,10 +298,13 @@
         estoque_minimo INT,
         ativo TINYINT NOT NULL DEFAULT 1,
         produto_pai_id INT NULL,
+        responsavel_id INT NULL,
         PRIMARY KEY (id),
         UNIQUE KEY uk_produto_sku (sku),
         KEY idx_produto_pai (produto_pai_id),
+        KEY idx_produto_responsavel (responsavel_id),
         CONSTRAINT fk_produto_pai FOREIGN KEY (produto_pai_id) REFERENCES produto (id),
+        CONSTRAINT fk_produto_responsavel FOREIGN KEY (responsavel_id) REFERENCES usuario (id),
         CONSTRAINT chk_produto_categoria CHECK (
             categoria IS NULL OR CAST(categoria AS BINARY) IN (
                 CAST('Camisetas' AS BINARY), CAST('Calças' AS BINARY), CAST('Acessórios' AS BINARY)
@@ -376,6 +380,9 @@
         5,
         0
     );
+
+    -- Produtos legados da carga inicial pertencem ao administrador inicial.
+    UPDATE produto SET responsavel_id = 1 WHERE responsavel_id IS NULL;
 
     CREATE TABLE pedido (
         id INT NOT NULL AUTO_INCREMENT,
@@ -535,7 +542,15 @@
         descricao VARCHAR(200),
         nivel VARCHAR(45),
         criado_em DATETIME,
-        ativo TINYINT NOT NULL DEFAULT 1
+        ativo TINYINT NOT NULL DEFAULT 1,
+        usuario_id INT NULL,
+        produto_id INT NULL,
+        lida TINYINT NOT NULL DEFAULT 0,
+        email_enviado TINYINT NOT NULL DEFAULT 0,
+        UNIQUE KEY uk_alerta_usuario_produto (usuario_id, produto_id),
+        KEY idx_alerta_usuario_status (usuario_id, ativo, lida, criado_em),
+        CONSTRAINT fk_alerta_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id),
+        CONSTRAINT fk_alerta_produto FOREIGN KEY (produto_id) REFERENCES produto (id)
     );
 
     USE bruvifit;

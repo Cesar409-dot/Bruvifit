@@ -180,7 +180,7 @@ class DashboardServiceTest {
         java.util.Map<String,Object> a=new java.util.HashMap<>(java.util.Map.of("pedido",1,"data",fim.atTime(23,59,59),"total",new BigDecimal("90.00"),"item",1,"produto",1,"nome","A","categoria","A","quantidade",2,"subtotal",new BigDecimal("60.00")));
         var b=new java.util.HashMap<>(a); b.put("item",2); b.put("produto",2); b.put("nome","B"); b.put("categoria","B"); b.put("subtotal",new BigDecimal("40.00"));
         Mockito.when(consultas.query(Mockito.contains("FROM pedido"),Mockito.anyMap())).thenReturn(List.of(a,b));
-        Mockito.when(consultas.query(Mockito.contains("FROM produto p WHERE"),Mockito.anyMap())).thenReturn(List.of(java.util.Map.of("products",2L,"units",10L,"empty",0L,"low",1L)));
+        Mockito.when(consultas.query(Mockito.contains("FROM produto p"),Mockito.anyMap())).thenReturn(List.of(java.util.Map.of("products",2L,"units",10L,"empty",0L,"low",1L)));
         var all=service.getGerencial(inicio,fim,null,null);
         var filtered=service.getGerencial(inicio,fim,"A","PIX");
         var metrics=(java.util.Map<?,?>)all.get("metrics"); var selected=(java.util.Map<?,?>)filtered.get("metrics");
@@ -202,7 +202,7 @@ class DashboardServiceTest {
     @Test
     void gerencialVazioEValidacao() {
         var consultas=Mockito.mock(school.sptech.bruvifit_app.relatorio.RelatorioRepository.class);
-        Mockito.when(consultas.query(Mockito.contains("FROM produto p WHERE"),Mockito.anyMap())).thenReturn(List.of(java.util.Map.of("products",0,"units",0,"empty",0,"low",0)));
+        Mockito.when(consultas.query(Mockito.contains("FROM produto p"),Mockito.anyMap())).thenReturn(List.of(java.util.Map.of("products",0,"units",0,"empty",0,"low",0)));
         var service=new DashboardService(Mockito.mock(ProdutoRepository.class),Mockito.mock(EstoqueRepository.class),Mockito.mock(PedidoRepository.class),repositoryMock(),Mockito.mock(AlertaRepository.class),consultas);
         var date=LocalDate.of(2026,1,1);
         var result=service.getGerencial(date,date,null,null);

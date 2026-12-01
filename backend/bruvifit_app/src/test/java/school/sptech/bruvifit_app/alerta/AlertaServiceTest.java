@@ -25,6 +25,7 @@ class AlertaServiceTest {
     @BeforeEach
     void semAlertaAnterior() {
         when(alertas.findByUsuarioIdAndProdutoId(1, 7)).thenReturn(Optional.empty());
+        when(alertas.save(any(Alerta.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @ParameterizedTest

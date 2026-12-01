@@ -61,7 +61,8 @@ class VendasIntegrationTest {
         usuario = new Usuario(); usuario.setNome("Vendedor teste"); usuario.setEmail("vendas@teste.invalid"); usuario.setCpf("00000000000");
         usuario.setSenhaHash("fixture"); usuario.setCriadoEm(LocalDateTime.now()); usuario = usuarios.save(usuario);
         cliente = new Cliente(); cliente.setNome("Cliente real de teste"); cliente.setAtivo(true); cliente = clientes.save(cliente);
-        produto = new Produto(); produto.setNome("Produto real de teste"); produto.setPrecoVenda(new BigDecimal("10.00")); produto.setSaldoEstoque(10); produto = produtos.save(produto);
+        produto = new Produto(); produto.setNome("Produto real de teste"); produto.setResponsavelId(usuario.getId());
+        produto.setPrecoVenda(new BigDecimal("10.00")); produto.setSaldoEstoque(10); produto = produtos.save(produto);
     }
     @AfterEach void terminar() { limpar(); }
     PedidoComItensRequest request(int quantity) {
@@ -92,8 +93,9 @@ class VendasIntegrationTest {
         r = request(1); r.getItens().getFirst().setProdutoId(2147483647);
         mvc.perform(post("/pedidos/com-itens").contentType(MediaType.APPLICATION_JSON).content(json(r))).andExpect(status().isNotFound());
         r = request(1); r.setUsuarioId(usuario.getId() + 1);
-        mvc.perform(post("/pedidos/com-itens").contentType(MediaType.APPLICATION_JSON).content(json(r))).andExpect(status().isForbidden());
-        assertEquals(10, saldo()); assertEquals(0, pedidos.count()); assertEquals(0, movimentos.count());
+        mvc.perform(post("/pedidos/com-itens").contentType(MediaType.APPLICATION_JSON).content(json(r))).andExpect(status().isCreated());
+        assertEquals(usuario.getId(), jdbc.queryForObject("SELECT usuario_id FROM pedido", Integer.class));
+        assertEquals(9, saldo()); assertEquals(1, pedidos.count()); assertEquals(1, movimentos.count());
     }
     @Test void edicaoAgregadaAplicaSomenteDiferencaERejeitaVersaoAntiga() throws Exception {
         var p = create(3); var detail = service.detalhar(p.getId()).orElseThrow(); var r = request(5); r.setVersaoEsperada(detail.versao());

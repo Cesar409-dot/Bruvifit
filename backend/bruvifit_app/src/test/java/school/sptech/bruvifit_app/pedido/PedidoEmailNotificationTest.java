@@ -61,7 +61,7 @@ class PedidoEmailNotificationTest {
         verify(email).enviarNovaVenda("loja@example.test", "Cliente Teste", List.of(
                 new ResendEmailService.ItemEmailVenda("Camiseta", 2),
                 new ResendEmailService.ItemEmailVenda("Calça", 1)),
-                new BigDecimal("50.00"), LocalDateTime.of(2026, 11, 28, 10, 30));
+                new BigDecimal("70.00"), LocalDateTime.of(2026, 11, 28, 10, 30));
     }
 
     @Test
@@ -90,7 +90,7 @@ class PedidoEmailNotificationTest {
 
         TransactionSynchronizationManager.getSynchronizations().forEach(sync -> sync.afterCommit());
         verify(email).enviarNovaVenda(eq("loja@example.test"), eq("Cliente Teste"), anyList(),
-                eq(new BigDecimal("50.00")), eq(LocalDateTime.of(2026, 11, 28, 10, 30)));
+                eq(new BigDecimal("70.00")), eq(LocalDateTime.of(2026, 11, 28, 10, 30)));
     }
 
     private void prepararPedido(boolean habilitadas) {
