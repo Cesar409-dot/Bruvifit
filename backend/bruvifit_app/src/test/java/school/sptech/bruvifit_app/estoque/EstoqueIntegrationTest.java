@@ -51,7 +51,8 @@ class EstoqueIntegrationTest {
             u.setCpf("99999999990"); u.setSenhaHash("fixture"); u.setCriadoEm(java.time.LocalDateTime.now()); usuarios.save(u);
         }
         movimentos.deleteAll(); itens.deleteAll(); pedidos.deleteAll(); produtos.deleteAll();
-        produto = new Produto(); produto.setNome("Produto de teste"); produto.setSaldoEstoque(10); produto.setPrecoVenda(BigDecimal.TEN);
+        produto = new Produto(); produto.setNome("Produto de teste"); produto.setResponsavelId(usuarios.findByEmail("operador@teste.local").orElseThrow().getId());
+        produto.setSaldoEstoque(10); produto.setPrecoVenda(BigDecimal.TEN);
         produto.setEstoqueMinimo(2); produto.setCustoMateriaPrima(new BigDecimal("12.50"));
         produto = produtos.save(produto);
     }
@@ -190,7 +191,9 @@ class EstoqueIntegrationTest {
     void pedidoComFalhaNoSegundoItemRevertePrimeiroConsumo() {
         var cliente = new school.sptech.bruvifit_app.cliente.Cliente(); cliente.setNome("Cliente rollback"); cliente.setAtivo(true);
         cliente = clientes.save(cliente);
-        var segundo = new Produto(); segundo.setNome("Sem estoque"); segundo.setSaldoEstoque(0); segundo.setPrecoVenda(BigDecimal.TEN); segundo = produtos.save(segundo);
+        var segundo = new Produto(); segundo.setNome("Sem estoque");
+        segundo.setResponsavelId(usuarios.findByEmail("operador@teste.local").orElseThrow().getId());
+        segundo.setSaldoEstoque(0); segundo.setPrecoVenda(BigDecimal.TEN); segundo = produtos.save(segundo);
         var r = new school.sptech.bruvifit_app.pedido.request.PedidoComItensRequest();
         r.setChaveRequisicao(UUID.randomUUID().toString()); r.setDataPedido(java.time.LocalDateTime.now());
         r.setStatus("PENDENTE"); r.setClienteId(cliente.getId()); r.setUsuarioId(usuarios.findByEmail("operador@teste.local").orElseThrow().getId()); r.setFormaPagamento("PIX");
