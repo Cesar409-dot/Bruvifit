@@ -18,6 +18,8 @@ import { AlertTriangle, ArrowUpRight, BellRing, Info, PackageX } from 'lucide-re
 import { Card } from '../../../components/ui/Card.jsx'
 import { PageHeader } from '../../../components/layout/PageHeader.jsx'
 import styles from './index.module.css'
+import { DateRangeFields } from '../../../components/ui/DateRangeFields.jsx'
+import { MIN_REPORT_DATE, todayLocalDate, validateDateRange } from '../../../components/ui/date-range.js'
 import {
   formatCurrency,
   getPeriodLabel,
@@ -115,6 +117,7 @@ export function DashboardPage() {
   const [filters, setFilters] = useState(initialDashboardFilters)
   const [applied, setApplied] = useState(initialDashboardFilters)
   const [notice, setNotice] = useState('')
+  const [filterError, setFilterError] = useState('')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -133,7 +136,7 @@ export function DashboardPage() {
   const categories = (data?.categories ?? []).map(c => ({ ...c, color: categoryColor(c.name, data?.categoryOptions) }))
   const topProducts = data?.topProducts ?? []
   const margins = data?.margins ?? []
-  const periodLabel = data?.allHistory ? 'Histórico completo de vendas' : data ? `${data.inicio} – ${data.fim}` : getPeriodLabel(applied.period)
+  const periodLabel = data?.allHistory ? 'Histórico completo de vendas' : data ? `${data.inicio} – ${data.fim}` : getPeriodLabel(applied)
   const salesByWeek = data?.evolution.map(p => p.revenue) ?? []
   const salesByDay = data?.weekdaySales ?? []
 
@@ -172,6 +175,9 @@ export function DashboardPage() {
 
   async function applyFilters(event) {
     event.preventDefault()
+    const dateValidation = validateDateRange(filters.inicio, filters.fim, { min: MIN_REPORT_DATE, max: todayLocalDate() })
+    if (dateValidation) { setFilterError(dateValidation); return }
+    setFilterError('')
     if (busy.current || loading) return
     busy.current = true
     const id = ++request.current
@@ -206,12 +212,7 @@ export function DashboardPage() {
 
       <form className={styles.filters} aria-label="Filtros dos resultados" onSubmit={applyFilters}>
         <div className={styles.filterGrid}>
-          <FilterSelect label="Período" helper={getPeriodLabel(filters.period)} value={filters.period} onChange={(value) => updateFilter('period', value)}>
-            <option value="all">Todo o período</option>
-            <option value="7">Últimos 7 dias</option>
-            <option value="28">Últimos 28 dias</option>
-            <option value="90">Últimos 90 dias</option>
-          </FilterSelect>
+          <DateRangeFields start={filters.inicio} end={filters.fim} min={MIN_REPORT_DATE} max={todayLocalDate()} onChange={updateFilter} />
           <FilterSelect label="Categoria" helper="Aplicada às análises de vendas" value={filters.category} onChange={(value) => updateFilter('category', value)}>
             <option value="all">Todas as categorias</option>
             {(data?.categoryOptions ?? []).map(name => <option key={name} value={name}>{name}</option>)}
@@ -222,6 +223,7 @@ export function DashboardPage() {
           </FilterSelect>
           <button className={styles.primaryButton} type="submit" disabled={loading}>{loading ? 'Carregando…' : 'Atualizar indicadores'}</button>
         </div>
+        {filterError ? <p role="alert">{filterError}</p> : null}
         <p>Os filtros afetam vendas e faturamento. Estoque e catálogo mostram a situação atual.</p>
       </form>
 
