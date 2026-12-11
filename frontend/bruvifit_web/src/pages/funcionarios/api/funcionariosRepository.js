@@ -31,7 +31,7 @@ function toApiPayload(form) {
     nome: form.name.trim(),
     email: form.email.trim().toLowerCase(),
     cpf: form.cpf.replace(/\D/g, ''),
-    senhaHash: form.password,
+    ...(form.password ? { senhaHash: form.password } : {}),
     cargo: ({ ADMIN: 'ADMINISTRADOR', MANAGER: 'GERENTE', SELLER: 'VENDEDOR' })[form.role],
     ...(Object.hasOwn(form, 'active') ? { ativo: form.active } : {}),
   };

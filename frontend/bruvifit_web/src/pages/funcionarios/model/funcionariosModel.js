@@ -54,7 +54,7 @@ export function normalizeEmployee(raw = {}) {
     status: active ? STATUS.ACTIVE : STATUS.INACTIVE,
   };
 }
-export function validateEmployee(form) {
+export function validateEmployee(form, { isEdit = false } = {}) {
   const errors = {};
   if (!form.name?.trim()) errors.name = 'Informe o nome completo.';
   else if (form.name.trim().length < 3) errors.name = 'O nome deve ter pelo menos 3 caracteres.';
@@ -63,7 +63,7 @@ export function validateEmployee(form) {
   const cpf = form.cpf?.replace(/\D/g, '') ?? '';
   if (cpf.length !== 11) errors.cpf = 'Informe um CPF com 11 dígitos.';
   const passwordErrors = getPasswordErrors(form.password ?? '');
-  if (passwordErrors.length) errors.password = passwordErrors.join(' ');
+  if (passwordErrors.length && !(isEdit && !form.password)) errors.password = passwordErrors.join(' ');
   if (form.password?.length > 100) errors.password = 'A senha deve ter no máximo 100 caracteres.';
   if (!roleOptions.some((r) => r.value === form.role)) errors.role = 'Selecione um perfil.';
   return errors;
@@ -71,7 +71,7 @@ export function validateEmployee(form) {
 export function toEmployeePayload(form) {
   const payload = {
     name: form.name.trim(), email: form.email.trim().toLowerCase(),
-    cpf: form.cpf.replace(/\D/g, ''), password: form.password, role: form.role,
+    cpf: form.cpf.replace(/\D/g, ''), ...(form.password ? { password: form.password } : {}), role: form.role,
   };
   if (Object.hasOwn(form, 'active')) payload.active = form.active;
   return payload;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROLE, STATUS, PERMISSIONS, permissionModules, normalizeEmployee, validateEmployee, toEmployeePayload } from '../src/pages/funcionarios/model/funcionariosModel.js';
 
-const validEmployee = { name: 'Marina Santos', email: 'marina@bruvifit.com.br', cpf: '123.456.789-01', password: 'senha123', role: ROLE.MANAGER };
+const validEmployee = { name: 'Marina Santos', email: 'marina@bruvifit.com.br', cpf: '123.456.789-01', password: 'Senha123!', role: ROLE.MANAGER };
 
 test('Validação inclui os campos obrigatórios do DTO e identifica e-mail inválido', () => {
   assert.deepEqual(Object.keys(validateEmployee({ name: '', email: '', cpf: '', password: '', role: '' })).sort(), ['cpf', 'email', 'name', 'password', 'role']);
@@ -11,7 +11,7 @@ test('Validação inclui os campos obrigatórios do DTO e identifica e-mail inv�
 });
 
 test('Payload normaliza nome, e-mail e CPF', () => {
-  assert.deepEqual(toEmployeePayload({ ...validEmployee, name: ' Marina Santos ', email: ' MARINA@EXEMPLO.COM ' }), {name:'Marina Santos',email:'marina@exemplo.com', cpf:'12345678901', password:'senha123', role:ROLE.MANAGER});
+  assert.deepEqual(toEmployeePayload({ ...validEmployee, name: ' Marina Santos ', email: ' MARINA@EXEMPLO.COM ' }), {name:'Marina Santos',email:'marina@exemplo.com', cpf:'12345678901', password:'Senha123!', role:ROLE.MANAGER});
 });
 
 test('Model traduz nomes alternativos da API para o contrato da view', () => {

@@ -9,6 +9,7 @@ import { TextField } from '../../../components/ui/TextField.jsx';
 import { roleOptions } from '../model/funcionariosModel.js';
 import styles from './EmployeeForm.module.css';
 import { PasswordRequirements } from './PasswordRequirements.jsx';
+import { maskCpf } from '../../../utils/masks.js';
 
 export default function EmployeeForm({ vm, isEdit = false }) {
   const navigate = useNavigate();
@@ -26,9 +27,9 @@ export default function EmployeeForm({ vm, isEdit = false }) {
           <TextField id="email" label="E-mail" type="email" value={form.email} onChange={(event) => setField('email', event.target.value)} erro={errors.email} obrigatorio placeholder="nome@bruvifit.com.br" />
         </div>
         <div className={`${styles.twoCols} ${styles.fieldGroup}`}>
-          <TextField id="cpf" label="CPF" value={form.cpf} onChange={(event) => setField('cpf', event.target.value)} erro={errors.cpf} obrigatorio placeholder="000.000.000-00" />
+          <TextField id="cpf" label="CPF" type="text" inputMode="numeric" maxLength={14} value={form.cpf} onChange={(event) => setField('cpf', maskCpf(event.target.value))} erro={errors.cpf} obrigatorio placeholder="000.000.000-00" />
           <div className={styles.passwordField}>
-            <TextField id="password" label={isEdit ? 'Nova senha de acesso' : 'Senha de acesso'} type="password" value={form.password} onChange={(event) => setField('password', event.target.value)} erro={errors.password} obrigatorio maxLength={100} autoComplete="new-password" placeholder="Digite uma senha segura" />
+            <TextField id="password" label={isEdit ? 'Nova senha de acesso (opcional)' : 'Senha de acesso'} type="password" value={form.password} onChange={(event) => setField('password', event.target.value)} erro={errors.password} obrigatorio={!isEdit} maxLength={100} autoComplete="new-password" placeholder="Digite uma senha segura" />
             <PasswordRequirements password={form.password} />
           </div>
         </div>
@@ -69,7 +70,7 @@ export default function EmployeeForm({ vm, isEdit = false }) {
       </Card>
       {serverError && <StatusPanel variante="erro" titulo="Não foi possível salvar">{serverError} Os dados preenchidos foram mantidos. Confira o e-mail e tente novamente.</StatusPanel>}
       <StatusPanel variante="info" tom="verde" titulo={isEdit ? 'Alterações de acesso' : 'Convite por e-mail'} className={styles.footAlert}>
-        {isEdit ? 'O backend exige uma nova senha para salvar a atualização do cadastro.' : 'O cadastro é ativado imediatamente pelo backend. Nenhum e-mail de convite é enviado.'}
+        {isEdit ? 'Deixe a senha vazia para manter a credencial atual. Preencha-a somente se quiser alterá-la.' : 'O cadastro é ativado imediatamente pelo backend. Nenhum e-mail de convite é enviado.'}
       </StatusPanel>
     </form>
   </>;

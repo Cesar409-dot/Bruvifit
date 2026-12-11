@@ -11,6 +11,7 @@ import Editar from './Editar.jsx';
 import Estados from './Estados.jsx';
 import ConviteEnviado from './ConviteEnviado.jsx';
 import styles from './FuncionariosPage.module.css';
+import { showcaseEnabled } from '../../../shared/config/showcase.js';
 
 export function EmployeesPage({ currentUser }) {
   const repository = useMemo(
@@ -42,7 +43,7 @@ export function EmployeesPage({ currentUser }) {
           <Route index element={<Listagem />} />
           <Route path="novo" element={<Cadastro />} />
           <Route path="convite-enviado" element={<ConviteEnviado />} />
-          <Route path="estados" element={<Estados />} />
+          <Route path="estados" element={showcaseEnabled ? <Estados /> : <Navigate to="/funcionarios" replace />} />
           <Route path=":id/editar" element={<Editar />} />
           <Route path=":id" element={<Detalhe />} />
           <Route

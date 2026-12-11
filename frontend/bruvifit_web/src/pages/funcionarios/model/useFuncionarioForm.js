@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ROLE, toEmployeePayload, validateEmployee } from './funcionariosModel.js';
 import { friendlyError, isDuplicateEmail } from '../api/funcionariosRepository.js';
 import { isPasswordValid } from '../../../shared/auth/password-policy.js';
+import { maskCpf } from '../../../utils/masks.js';
 
 export const INITIAL_FORM = { name: '', email: '', cpf: '', password: '', role: ROLE.MANAGER };
 export default function useFuncionarioForm(repository, isEdit = false, id = undefined) {
@@ -22,13 +23,13 @@ export default function useFuncionarioForm(repository, isEdit = false, id = unde
     setInitialLoading(true); setInitialError('');
     try {
       const employee = await repository.get(id);
-      setForm({ name: employee.name, email: employee.email, cpf: employee.cpf || '', password: '', role: employee.role, active: employee.active });
+      setForm({ name: employee.name, email: employee.email, cpf: maskCpf(employee.cpf || ''), password: '', role: employee.role, active: employee.active });
     } catch (err) { setInitialError(friendlyError(err)); }
     finally { setInitialLoading(false); }
   }, [repository, id]);
   async function submit(event) {
     event.preventDefault();
-    const validation = validateEmployee(form); setErrors(validation);
+    const validation = validateEmployee(form, { isEdit }); setErrors(validation);
     if (Object.keys(validation).length) return;
     setSaving(true); setServerError('');
     try {
@@ -45,5 +46,6 @@ export default function useFuncionarioForm(repository, isEdit = false, id = unde
       setServerError(friendlyError(err));
     } finally { setSaving(false); }
   }
-  return { form, errors, serverError, saving, initialLoading, initialError, setField, load, submit, passwordValid: isPasswordValid(form.password) && form.password.length <= 100 };
+  const passwordValid = isEdit ? (!form.password || isPasswordValid(form.password)) && form.password.length <= 100 : isPasswordValid(form.password) && form.password.length <= 100;
+  return { form, errors, serverError, saving, initialLoading, initialError, setField, load, submit, passwordValid };
 }

@@ -11,10 +11,12 @@ import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/Sta
 import { StatusBadge } from '../../../components/ui/StatusBadge.jsx';
 import { TextField } from '../../../components/ui/TextField.jsx';
 import { StatusPanel } from '../../../components/ui/StatusPanel.jsx';
+import { Pagination } from '../../../components/ui/Pagination.jsx';
 import { roleOptions, roleLabel, statusLabel, statusOptions } from '../model/funcionariosModel.js';
 import { useFuncionarios } from '../model/funcionariosContext.jsx';
 import useFuncionariosList from '../model/useFuncionariosList.js';
 import styles from './Listagem.module.css';
+import { showcaseEnabled } from '../../../shared/config/showcase.js';
 
 export default function Listagem() {
   const { repository } = useFuncionarios();
@@ -55,11 +57,11 @@ export default function Listagem() {
           </table></div>
           <div className={styles.tableFooter}>
             <span>{vm.filtered.length} registro(s) · Página {vm.page} de {vm.pages}. Os dados vêm do back-end; nenhuma senha é exibida.</span>
-            {vm.pages > 1 && <div className={styles.pagination}><Button variant="outline" disabled={vm.page === 1} onClick={() => vm.setPage((p) => p - 1)}>Anterior</Button><Button variant="outline" disabled={vm.page === vm.pages} onClick={() => vm.setPage((p) => p + 1)}>Próxima</Button></div>}
+            {vm.pages > 1 && <Pagination pagina={vm.page} totalPaginas={vm.pages} ariaLabel="Paginação de funcionários" onPageChange={vm.setPage} />}
           </div>
         </>}
       </>}
     </Card>
-    <div className={styles.qaLink}>Para conferir os estados da interface: <button onClick={() => navigate('/funcionarios/estados')}>visualizar cenários de UI</button>.</div>
+    {showcaseEnabled ? <div className={styles.qaLink}>Para conferir os estados da interface: <button onClick={() => navigate('/funcionarios/estados')}>visualizar cenários de UI</button>.</div> : null}
   </>;
 }
