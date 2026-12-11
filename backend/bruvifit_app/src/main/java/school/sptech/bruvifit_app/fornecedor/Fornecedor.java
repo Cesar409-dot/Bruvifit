@@ -13,7 +13,9 @@ public class Fornecedor {
     @Column(name="nome_contato",length=80) private String nomeContato;
     @Column(name="cep",length=8) private String cep;
     @Column(name="logradouro",length=160) private String logradouro;
+    @Column(name="numero",length=45) private String numero;
     @Column(name="complemento",length=120) private String complemento;
+    @Column(name="bairro",length=45) private String bairro;
     @Column(name="cidade",length=80) private String cidade;
     @Column(name="uf",length=2) private String uf;
     public Fornecedor() {}
@@ -40,8 +42,12 @@ public class Fornecedor {
     public void setCep(String value) { this.cep = value; }
     public String getLogradouro() { return logradouro; }
     public void setLogradouro(String value) { this.logradouro = value; }
+    public String getNumero() { return numero; }
+    public void setNumero(String value) { this.numero = value; }
     public String getComplemento() { return complemento; }
     public void setComplemento(String value) { this.complemento = value; }
+    public String getBairro() { return bairro; }
+    public void setBairro(String value) { this.bairro = value; }
     public String getCidade() { return cidade; }
     public void setCidade(String value) { this.cidade = value; }
     public String getUf() { return uf; }

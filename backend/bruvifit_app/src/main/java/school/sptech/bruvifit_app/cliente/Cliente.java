@@ -26,6 +26,8 @@ public class Cliente {
 
     @Column(name = "email", length = 45)
     private String email;
+    @Column(name = "cpf", length = 11)
+    private String cpf;
 
     @Column(name = "criado_em")
     private LocalDateTime criadoEm;
@@ -76,6 +78,8 @@ public class Cliente {
     public void setEmail(String email) {
         this.email = email;
     }
+    public String getCpf() { return cpf; }
+    public void setCpf(String cpf) { this.cpf = cpf; }
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;

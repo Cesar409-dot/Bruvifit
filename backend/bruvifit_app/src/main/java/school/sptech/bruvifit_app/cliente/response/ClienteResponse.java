@@ -6,6 +6,7 @@ public class ClienteResponse {
     private String nome;
     private String telefone;
     private String email;
+    private String cpf;
     private Boolean ativo;
     private String cep;
     private String rua;
@@ -25,13 +26,14 @@ public class ClienteResponse {
     }
 
     public ClienteResponse(Integer id, String nome, String telefone, String email, Boolean ativo,
-                           String cep, String rua, String numero, String complemento,
+                           String cpf, String cep, String rua, String numero, String complemento,
                            String bairro, String cidade, String estado, String ultimaCompra) {
         this.id = id;
         this.nome = nome;
         this.telefone = telefone;
         this.email = email;
         this.ativo = ativo;
+        this.cpf = cpf;
         this.cep = cep;
         this.rua = rua;
         this.numero = numero;
@@ -54,6 +56,8 @@ public class ClienteResponse {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getCpf() { return cpf; }
+    public void setCpf(String cpf) { this.cpf = cpf; }
 
     public Boolean getAtivo() { return ativo; }
     public void setAtivo(Boolean ativo) { this.ativo = ativo; }

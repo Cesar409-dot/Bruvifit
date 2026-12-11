@@ -12,6 +12,7 @@ public class ClienteMapper {
         cliente.setNome(request.getNome());
         cliente.setTelefone(request.getTelefone());
         cliente.setEmail(request.getEmail());
+        cliente.setCpf(request.getCpf());
         return cliente;
     }
 
@@ -22,6 +23,7 @@ public class ClienteMapper {
                 cliente.getTelefone(),
                 cliente.getEmail(),
                 cliente.getAtivo(),
+                cliente.getCpf(),
                 endereco != null ? endereco.getCep() : null,
                 endereco != null ? endereco.getRua() : null,
                 endereco != null ? endereco.getNumero() : null,
@@ -40,6 +42,7 @@ public class ClienteMapper {
                 cliente.getTelefone(),
                 cliente.getEmail(),
                 cliente.getAtivo(),
+                cliente.getCpf(),
                 endereco != null ? endereco.getCep() : null,
                 endereco != null ? endereco.getRua() : null,
                 endereco != null ? endereco.getNumero() : null,
@@ -55,5 +58,6 @@ public class ClienteMapper {
         cliente.setNome(request.getNome());
         cliente.setTelefone(request.getTelefone());
         cliente.setEmail(request.getEmail());
+        cliente.setCpf(request.getCpf());
     }
 }

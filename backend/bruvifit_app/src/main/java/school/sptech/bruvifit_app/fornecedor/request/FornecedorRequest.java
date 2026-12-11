@@ -19,8 +19,12 @@ public class FornecedorRequest {
     private String cep;
     @Size(max=160)
     private String logradouro;
+    @Size(max=45)
+    private String numero;
     @Size(max=120)
     private String complemento;
+    @Size(max=45)
+    private String bairro;
     @Size(max=80)
     private String cidade;
     @Pattern(regexp="(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)?",message="UF inválida.")
@@ -43,8 +47,12 @@ public class FornecedorRequest {
     public void setCep(String value) { this.cep = value == null ? null : value.trim().replace("-", ""); }
     public String getLogradouro() { return logradouro; }
     public void setLogradouro(String value) { this.logradouro = value == null ? null : value.trim(); }
+    public String getNumero() { return numero; }
+    public void setNumero(String value) { this.numero = value == null ? null : value.trim(); }
     public String getComplemento() { return complemento; }
     public void setComplemento(String value) { this.complemento = value == null ? null : value.trim(); }
+    public String getBairro() { return bairro; }
+    public void setBairro(String value) { this.bairro = value == null ? null : value.trim(); }
     public String getCidade() { return cidade; }
     public void setCidade(String value) { this.cidade = value == null ? null : value.trim(); }
     public String getUf() { return uf; }
