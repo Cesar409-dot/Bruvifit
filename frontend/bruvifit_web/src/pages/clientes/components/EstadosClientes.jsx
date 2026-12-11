@@ -1,8 +1,8 @@
 import { Inbox, CircleAlert, CircleCheck } from 'lucide-react';
 import { StatusPanel } from '../../../components/ui/StatusPanel.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { ButtonLink } from '../../../components/ui/ButtonLink.jsx';
 import styles from './EstadosClientes.module.css';
-import { Link } from 'react-router-dom';
 
 export function EstadoVazio({ filtrado = false, onLimpar }) {
   return (
@@ -21,9 +21,7 @@ export function EstadoVazio({ filtrado = false, onLimpar }) {
         Nome, e-mail e telefone são obrigatórios. CPF não é disponibilizado pela API.
       </StatusPanel>
       <div className={styles.botoes}>
-        <Link to="/clientes/novo">
-          <Button variant="primary">Cadastrar cliente</Button>
-        </Link>
+        <ButtonLink to="/clientes/novo" variant="primary">Cadastrar cliente</ButtonLink>
         <Button variant="outline" disabled={!onLimpar} onClick={onLimpar}>Limpar filtros</Button>
       </div>
       <p className={styles.rodape}>Destino: Clientes → Cadastro</p>
@@ -72,9 +70,7 @@ export function EstadoSucesso({ cliente }) {
         {cliente ? `${cliente.email} · ${cliente.telefone} · ${cliente.status}` : 'Aguardando cadastro de clientes.'}
       </StatusPanel>
       <div className={styles.botoes}>
-        <Link to={cliente ? `/clientes/${cliente.id}` : '/clientes/novo'}>
-          <Button variant="primary">Ver perfil do cliente</Button>
-        </Link>
+        <ButtonLink to={cliente ? `/clientes/${cliente.id}` : '/clientes/novo'} variant="primary">Ver perfil do cliente</ButtonLink>
       </div>
       <p className={styles.rodape}>Destino: Clientes → Perfil de João Silva</p>
     </div>

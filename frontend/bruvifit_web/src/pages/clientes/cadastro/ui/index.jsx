@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, UserPlus } from 'lucide-react';
 import { PageHeader } from '../../../../components/layout/PageHeader.jsx';
 import { Breadcrumb } from '../../../../components/ui/Breadcrumb.jsx';
 import { Button } from '../../../../components/ui/Button.jsx';
+import { ButtonLink } from '../../../../components/ui/ButtonLink.jsx';
 import { DadosPessoaisContato, EnderecoForm } from '../../components/ClienteFormSections.jsx';
 import { useClientes } from '../../context/ClientesContext.jsx';
 import { clientesAPI } from '../../../../shared/api/clientes-api.js';
 import { clienteVazio, dadosFormulario, validarCliente, erroClientes } from '../../model/clientes-model.js';
 import styles from './index.module.css';
+import { maskTelefone } from '../../../../utils/masks.js';
 
 export function ClienteFormPage() {
   const { id } = useParams();
@@ -40,7 +42,7 @@ export function ClienteFormPage() {
 
   const handleChange = (event) => {
     const { id: campo, value } = event.target;
-    setValues((prev) => ({ ...prev, [campo]: value }));
+    setValues((prev) => ({ ...prev, [campo]: campo === 'telefone' ? maskTelefone(value) : value }));
     setErrors((prev) => ({ ...prev, [campo]: '' }));
     if (campo === 'cep') setCepStatus('');
   };
@@ -103,8 +105,8 @@ export function ClienteFormPage() {
           <DadosPessoaisContato values={values} errors={errors} touched={touched} onChange={handleChange} modoCriar={!modoEdicao} />
           <EnderecoForm values={values} errors={errors} touched={touched} onChange={handleChange} onBlur={handleBlur} onBuscarCep={buscarCep} cepStatus={cepStatus} />
           <div className={styles.acoes}>
-            <Link to={destinoCancelar}><Button variant="outline" icon={ArrowLeft}>Cancelar</Button></Link>
-            <Button variant="primary" type="submit" disabled={Boolean(id && erro && !values.nome)} loading={salvando} icon={modoEdicao ? Save : UserPlus}>
+            <ButtonLink to={destinoCancelar} variant="outline" icon={ArrowLeft}>Cancelar</ButtonLink>
+            <Button variant="primary" type="submit" disabled={Boolean(id && erro && !values.nome)} loading={salvando} loadingLabel="Salvando…" icon={modoEdicao ? Save : UserPlus}>
               {modoEdicao ? 'Salvar alterações' : 'Cadastrar cliente'}
             </Button>
           </div>

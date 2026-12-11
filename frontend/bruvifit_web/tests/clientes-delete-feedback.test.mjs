@@ -29,7 +29,7 @@ async function mount(alterarStatusCliente) {
     useClientes: () => ({ obterCliente: async () => client, alterarStatusCliente }),
     clientesAPI: { historico: async () => [] }, erroClientes,
     jsx: (type, props, ...children) => ({ type, props: { ...props, children } }),
-    Fragment: 'Fragment', Link: 'Link', Pencil: 'Pencil', X: 'X', PageHeader: 'PageHeader',
+    Fragment: 'Fragment', Link: 'Link', ButtonLink: 'ButtonLink', Pencil: 'Pencil', X: 'X', PageHeader: 'PageHeader',
     Breadcrumb: 'Breadcrumb', Button: 'Button', Card: 'Card', StatusPanel: 'StatusPanel',
     styles: {}, formatarData: String, formatarMoeda: String,
     document: { getElementById: () => null }, window: { scrollTo() {} },

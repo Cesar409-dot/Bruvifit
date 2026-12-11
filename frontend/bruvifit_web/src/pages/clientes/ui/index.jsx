@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../../components/layout/PageHeader.jsx';
 import { StatCard } from '../../../components/ui/StatCard.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { ButtonLink } from '../../../components/ui/ButtonLink.jsx';
 import { ClientesTable } from '../components/ClientesTable.jsx';
 import { ClienteFiltros } from '../components/ClienteFiltros.jsx';
 import { Pagination } from '../../../components/ui/Pagination.jsx';
@@ -49,11 +50,7 @@ export function ClientesListPage() {
         titulo="Clientes"
         subtitulo="Gerencie seus clientes"
         acoes={
-          <Link to="/clientes/novo">
-            <Button variant="primary" icon={Plus}>
-              Novo cliente
-            </Button>
-          </Link>
+          <ButtonLink to="/clientes/novo" variant="primary" icon={Plus}>Novo cliente</ButtonLink>
         }
       />
 

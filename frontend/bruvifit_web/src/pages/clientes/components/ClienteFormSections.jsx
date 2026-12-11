@@ -4,6 +4,7 @@ import { Card } from '../../../components/ui/Card.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Search } from 'lucide-react';
 import styles from './ClienteFormSections.module.css';
+import { maskCpf } from '../../../utils/masks.js';
 
 const ufs = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
@@ -26,10 +27,12 @@ export function DadosPessoaisContato({ values = {}, errors = {}, onChange, onBlu
           id="cpf"
           label="CPF"
           opcionalTag
-          ajuda="CPF não é disponibilizado pela API de Clientes."
-          disabled
+          ajuda="Informe apenas números; o CPF será salvo no cadastro."
+          type="text"
+          inputMode="numeric"
+          maxLength={14}
           value={values.cpf || ''}
-          onChange={onChange}
+          onChange={(event) => onChange({ ...event, target: { ...event.target, value: maskCpf(event.target.value) } })}
           onBlur={onBlur}
           erro={touched.cpf ? errors.cpf : ''}
           placeholder="Não informado"
@@ -55,6 +58,9 @@ export function DadosPessoaisContato({ values = {}, errors = {}, onChange, onBlu
           onChange={onChange}
           onBlur={onBlur}
           erro={touched.telefone ? errors.telefone : ''}
+          type="tel"
+          inputMode="numeric"
+          maxLength={15}
           placeholder={modoCriar ? '(00) 00000-0000' : undefined}
         />
       </div>

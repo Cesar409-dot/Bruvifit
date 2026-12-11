@@ -1,4 +1,6 @@
 import { validarNome, validarTelefone, validarEmail, validarCep } from '../../../utils/validators.js';
+import { todayLocalDate, validateDateRange } from '../../../components/ui/date-range.js';
+import { maskCpf } from '../../../utils/masks.js';
 
 export const filtrosIniciais = { pesquisar: '', estado: '', dataInicial: '', dataFinal: '', incluirInativos: false };
 export const clienteVazio = { nome: '', email: '', telefone: '', cpf: '', cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '', enderecoId: null };
@@ -10,7 +12,7 @@ export function normalizarCliente(cliente, endereco) {
 }
 
 export function dadosFormulario(cliente) {
-  return { ...clienteVazio, nome: cliente.nome || '', email: cliente.email || '', telefone: cliente.telefone || '',
+  return { ...clienteVazio, nome: cliente.nome || '', email: cliente.email || '', telefone: cliente.telefone || '', cpf: maskCpf(cliente.cpf || ''),
     ...cliente.endereco, enderecoId: cliente.endereco?.id ?? null };
 }
 
@@ -38,6 +40,10 @@ export function validarCliente(values) {
 
 export function dataFiltro(value) {
   if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const date = new Date(value + 'T12:00:00Z');
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
+  }
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if (!match) return null;
   const [, day, month, year] = match;
@@ -49,7 +55,8 @@ export function dataFiltro(value) {
 export function validarFiltros(filtros) {
   const inicio = dataFiltro(filtros.dataInicial), fim = dataFiltro(filtros.dataFinal);
   if (inicio === null || fim === null) return 'Informe datas válidas em DD/MM/AAAA.';
-  if (inicio && fim && inicio > fim) return 'A data final deve ser igual ou posterior à inicial.';
+  const dateValidation = validateDateRange(inicio, fim, { max: todayLocalDate() });
+  if (dateValidation) return dateValidation;
   return '';
 }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Pencil, X } from 'lucide-react';
 import { PageHeader } from '../../../../components/layout/PageHeader.jsx';
 import { Breadcrumb } from '../../../../components/ui/Breadcrumb.jsx';
 import { Button } from '../../../../components/ui/Button.jsx';
+import { ButtonLink } from '../../../../components/ui/ButtonLink.jsx';
 import { Card } from '../../../../components/ui/Card.jsx';
 import { StatusPanel } from '../../../../components/ui/StatusPanel.jsx';
 import { useClientes } from '../../context/ClientesContext.jsx';
@@ -61,9 +62,7 @@ export function ClientePerfilPage() {
         <PageHeader titulo={erro ? 'Não foi possível carregar o cliente' : 'Carregando cliente...'} subtitulo={<Breadcrumb items={[{ label: 'Clientes', to: '/clientes' }]} />} />
         <StatusPanel variante={erro ? 'erro' : 'info'} titulo={erro || 'Consultando os dados do cliente.'}>
           <div className={styles.voltarWrap}>
-            <Link to="/clientes">
-              <Button variant="outline">Voltar para Clientes</Button>
-            </Link>
+            <ButtonLink to="/clientes" variant="outline">Voltar para Clientes</ButtonLink>
           </div>
         </StatusPanel>
         </main>
@@ -99,11 +98,7 @@ export function ClientePerfilPage() {
           <Breadcrumb items={[{ label: 'Clientes', to: '/clientes' }, { label: inativo ? 'Perfil · Inativo' : 'Perfil · Ativo' }]} />
         }
         acoes={
-          <Link to={`/clientes/${cliente.id}/editar`}>
-            <Button variant="primary" icon={Pencil}>
-              Editar cliente
-            </Button>
-          </Link>
+          <ButtonLink to={`/clientes/${cliente.id}/editar`} variant="primary" icon={Pencil}>Editar cliente</ButtonLink>
         }
       />
       {mostrarSucesso ? (
@@ -153,11 +148,7 @@ export function ClientePerfilPage() {
             </p>
             <p className={styles.micro}>{endereco.id ? 'Endereço cadastrado no sistema.' : 'Nenhum endereço cadastrado.'}</p>
           </div>
-          <Link to={`/clientes/${cliente.id}/editar`}>
-            <Button variant="outline" size="sm" className={styles.btnContato}>
-              Editar dados de contato
-            </Button>
-          </Link>
+          <ButtonLink to={`/clientes/${cliente.id}/editar`} variant="outline" size="sm" className={styles.btnContato}>Editar dados de contato</ButtonLink>
         </Card>
       </div>
       <div className={styles.historicoWrap}>

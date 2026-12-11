@@ -35,7 +35,7 @@ export const clientesAPI = {
     return { cliente, endereco: enderecos[0] };
   },
   async salvar(values, id) {
-    const body = { nome: values.nome.trim(), email: values.email.trim(), telefone: values.telefone.replace(/\D/g, '') };
+    const body = { nome: values.nome.trim(), email: values.email.trim(), telefone: values.telefone.replace(/\D/g, ''), ...(values.cpf?.replace(/\D/g, '') ? { cpf: values.cpf.replace(/\D/g, '') } : {}) };
     const { data: cliente } = id ? await apiClient.put(`/clientes/${id}`, body) : await apiClient.post('/clientes', body);
     clienteValido(cliente);
     try {
