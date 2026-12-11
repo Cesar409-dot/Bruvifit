@@ -1,10 +1,12 @@
 package school.sptech.bruvifit_app.pedido;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import school.sptech.bruvifit_app.alerta.ResendEmailService;
+import school.sptech.bruvifit_app.alerta.AlertaService;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.Pageable;
 import school.sptech.bruvifit_app.exception.*;
@@ -31,16 +33,24 @@ public class PedidoService {
     private final EstoqueRepository movimentos;
     private final FinanceiroRepository financeiros;
     private final ResendEmailService emailService;
+    private final AlertaService alertaService;
     private static final BigDecimal MAX_TOTAL = new BigDecimal("99999999.99");
     public static final List<String> STATUS = List.of("PENDENTE", "EM_ANDAMENTO", "CONCLUIDO", "ENTREGUE");
     public static final List<String> PAGAMENTOS = List.of("PIX", "Cartão", "Dinheiro", "Crédito", "Débito");
 
+    @Autowired
+    public PedidoService(PedidoRepository repository, ItemPedidoRepository itens, ItemPedidoService itemService,
+            ClienteRepository clientes, UsuarioRepository usuarios, EstoqueService estoque,
+            EstoqueRepository movimentos, FinanceiroRepository financeiros, ResendEmailService emailService,
+            AlertaService alertaService) {
+        this.repository = repository; this.itens = itens; this.itemService = itemService;
+        this.clientes = clientes; this.usuarios = usuarios; this.estoque = estoque;
+        this.movimentos = movimentos; this.financeiros = financeiros; this.emailService = emailService; this.alertaService = alertaService;
+    }
     public PedidoService(PedidoRepository repository, ItemPedidoRepository itens, ItemPedidoService itemService,
             ClienteRepository clientes, UsuarioRepository usuarios, EstoqueService estoque,
             EstoqueRepository movimentos, FinanceiroRepository financeiros, ResendEmailService emailService) {
-        this.repository = repository; this.itens = itens; this.itemService = itemService;
-        this.clientes = clientes; this.usuarios = usuarios; this.estoque = estoque;
-        this.movimentos = movimentos; this.financeiros = financeiros; this.emailService = emailService;
+        this(repository, itens, itemService, clientes, usuarios, estoque, movimentos, financeiros, emailService, null);
     }
     @Transactional(readOnly = true)
     public List<PedidoResponse> listar() {
@@ -174,6 +184,9 @@ public class PedidoService {
                 public void afterCommit() {
                     boolean enviado = emailService.enviarNovaVenda(destinatario, nomeCliente, itensEmail,
                             totalEmail, dataEmail);
+                    if (alertaService != null) {
+                        alertaService.registrarVendaConfirmada(ator.getId(), pedidoId, nomeCliente, totalEmail, enviado);
+                    }
                     if (!enviado) {
                         org.slf4j.LoggerFactory.getLogger(PedidoService.class).warn(
                                 "Pedido {} foi salvo, mas o e-mail de nova venda não foi enviado.", pedidoId);

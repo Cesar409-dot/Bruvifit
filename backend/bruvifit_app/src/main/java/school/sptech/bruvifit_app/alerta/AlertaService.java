@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class AlertaService {
@@ -72,6 +73,22 @@ public class AlertaService {
             alerta.setAtivo(false);
             repository.save(alerta);
         }
+    }
+
+    @Transactional
+    public void registrarVendaConfirmada(Integer usuarioId, Integer pedidoId, String nomeCliente,
+                                         BigDecimal total, boolean emailEnviado) {
+        Alerta alerta = new Alerta();
+        alerta.setUsuarioId(usuarioId);
+        alerta.setProdutoId(null);
+        alerta.setTitulo(limitar("Venda realizada #" + pedidoId, 45));
+        alerta.setDescricao(limitar("Venda para " + nomeCliente + " realizada com sucesso. Total: R$ " + total.toPlainString() + ".", 200));
+        alerta.setNivel("SUCESSO");
+        alerta.setCriadoEm(LocalDateTime.now());
+        alerta.setAtivo(true);
+        alerta.setLida(false);
+        alerta.setEmailEnviado(emailEnviado);
+        repository.save(alerta);
     }
 
     @Transactional
