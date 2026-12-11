@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/Button.jsx'
 import { StatusBadge } from '../../../components/ui/StatusBadge.jsx'
 import { useInventory } from '../model/use-inventory.js'
 import { StatusPanel } from '../../../components/ui/StatusPanel.jsx'
+import { Pagination } from '../../../components/ui/Pagination.jsx'
 import {
   filterInventory,
   inventoryStatus,
@@ -231,11 +232,7 @@ export function InventoryPage() {
         </div>
         <div className={styles.pagination}>
           <span>Mostrando {filteredProducts.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filteredProducts.length)} de {filteredProducts.length} produtos</span>
-          <nav aria-label="Paginação do estoque">
-            <Button size="sm" variant="outline" disabled={page <= 1} aria-label="Página anterior" onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</Button>
-            <span aria-current="page">{page} / {pageCount}</span>
-            <Button size="sm" variant="outline" disabled={page >= pageCount} aria-label="Próxima página" onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>›</Button>
-          </nav>
+          <Pagination pagina={page} totalPaginas={pageCount} ariaLabel="Paginação do estoque" onPageChange={setPage} />
         </div>
       </section>
 

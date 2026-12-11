@@ -6,6 +6,9 @@ import { Button } from '../../../../components/ui/Button.jsx'
 import { SelectField } from '../../../../components/ui/SelectField.jsx'
 import { StatusPanel } from '../../../../components/ui/StatusPanel.jsx'
 import { TextField } from '../../../../components/ui/TextField.jsx'
+import { DateRangeFields } from '../../../../components/ui/DateRangeFields.jsx'
+import { Pagination } from '../../../../components/ui/Pagination.jsx'
+import { todayLocalDate, validateDateRange } from '../../../../components/ui/date-range.js'
 import { useInventory } from '../../model/use-inventory.js'
 import { filterHistory } from '../../model/inventory-model.js'
 import styles from './index.module.css'
@@ -26,6 +29,7 @@ export function InventoryHistoryPage() {
   const pageSize = 10
   const [filters, setFilters] = useState(initialFilters)
   const [applied, setApplied] = useState(initialFilters)
+  const [filterError, setFilterError] = useState('')
   const [selectedId, setSelectedId] = useState(location.state?.movementId ?? null)
   const productById = useMemo(() => new Map(products.map((product) => [Number(product.id), product])), [products])
   const origins = [...new Set(movements.map((movement) => movement.origem).filter(Boolean))]
@@ -39,8 +43,12 @@ export function InventoryHistoryPage() {
 
   function applyFilters(event) {
     event.preventDefault()
+    const dateValidation = validateDateRange(filters.from, filters.to, { max: todayLocalDate() })
+    if (dateValidation) { setFilterError(dateValidation); return }
+    setFilterError('')
     setApplied(filters)
     setSelectedId(null)
+    setFilterError('')
     setPage(1)
   }
 
@@ -68,10 +76,7 @@ export function InventoryHistoryPage() {
         <form onSubmit={applyFilters}>
           <div className={styles.filters}>
             <TextField id="movement-product" label="Produto ou SKU" value={filters.query} onChange={(event) => setFilters({ ...filters, query: event.target.value })} placeholder="Buscar produto ou SKU" />
-            <div className={styles.dateRange}>
-              <TextField id="movement-from" label="De" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
-              <TextField id="movement-to" label="Até" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
-            </div>
+            <DateRangeFields idPrefix="movement" startKey="from" endKey="to" startLabel="De" endLabel="Até" start={filters.from} end={filters.to} max={todayLocalDate()} onChange={(key, value) => setFilters({ ...filters, [key]: value })} />
             <SelectField id="movement-origin" label="Origem" value={filters.origin} onChange={(event) => setFilters({ ...filters, origin: event.target.value })}>
               <option value="">Todas</option>{origins.map((origin) => <option key={origin}>{origin}</option>)}
             </SelectField>
@@ -82,6 +87,7 @@ export function InventoryHistoryPage() {
               <option value="">Todos</option>{responsibles.map((responsible) => <option key={responsible}>{responsible}</option>)}
             </SelectField>
           </div>
+          {filterError ? <p role="alert">{filterError}</p> : null}
           <div className={styles.actions}>
             <Button variant="outline" type="button" onClick={clearFilters}>Limpar</Button>
             <Button type="submit">Filtrar</Button>
@@ -131,11 +137,7 @@ export function InventoryHistoryPage() {
             </div>
           </div>
         ) : null}
-        {filtered.length ? <nav className={styles.actions} aria-label="Paginação do histórico">
-          <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
-          <span aria-current="page">{page} / {pageCount} · {filtered.length} registros</span>
-          <Button variant="outline" disabled={page >= pageCount} onClick={() => setPage((value) => value + 1)}>Próxima</Button>
-        </nav> : null}
+        {filtered.length ? <div className={styles.actions}><span>{filtered.length} registros</span><Pagination pagina={page} totalPaginas={pageCount} ariaLabel="Paginação do histórico" onPageChange={setPage} /></div> : null}
       </section>
 
     </main>

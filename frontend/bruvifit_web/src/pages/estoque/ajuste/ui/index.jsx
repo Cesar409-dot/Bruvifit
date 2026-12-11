@@ -119,7 +119,7 @@ export function InventoryAdjustmentPage() {
                 <SelectField id="adjustment-operation" label="Operação" obrigatorio disabled={saving} value={operation} onChange={(event) => setOperation(event.target.value)}>
                   <option value="AUMENTAR">Aumentar saldo</option><option value="REDUZIR">Reduzir saldo</option>
                 </SelectField>
-                <TextField id="adjustment-quantity" label="Quantidade" obrigatorio disabled={saving} type="number" min="1" step="1" value={quantity} onChange={(event) => { setQuantity(event.target.value); setError('') }} ajuda="Informe um número inteiro maior que zero." />
+              <TextField id="adjustment-quantity" label="Quantidade" obrigatorio disabled={saving} type="number" min="1" step="1" placeholder="Ex.: 10" value={quantity} onChange={(event) => { setQuantity(event.target.value); setError('') }} ajuda="Informe um número inteiro maior que zero." />
               </div>
               <label className={styles.textareaField} htmlFor="adjustment-reason">Motivo obrigatório <span aria-hidden="true">*</span>
                 <textarea id="adjustment-reason" disabled={saving} required maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explique a correção para registrar o ajuste." />

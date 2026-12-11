@@ -1,4 +1,5 @@
 const fold = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+import { getInventoryStatus } from '../../../shared/inventory-status.js'
 
 export function filterInventory(products, filters) {
   const query = fold(filters.query.trim())
@@ -12,10 +13,7 @@ export function filterInventory(products, filters) {
 }
 
 export function inventoryStatus(product) {
-  if (product.stock == null) return 'Não informado'
-  const quantity = Number(product.stock)
-  if (quantity === 0) return 'Sem estoque'
-  return product.minimum == null ? 'Mínimo não informado' : quantity < Number(product.minimum) ? 'Baixo' : 'Normal'
+  return getInventoryStatus(product.stock, product.minimum)
 }
 
 export function inventorySummary(products) {
