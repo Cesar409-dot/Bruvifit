@@ -1,8 +1,42 @@
-// Rascunho de interface somente em memória; a API é a fonte oficial de pedidos.
+import { session } from '../../../shared/auth/session.js'
+
+const STORAGE_PREFIX = 'bruvifit_sale_draft_v1:'
 let currentDraft = null
-export const getSaleDraft = () => currentDraft
-export const saveSaleDraft = (value) => { currentDraft = value }
-export const clearSaleDraft = () => { currentDraft = null }
+
+function storageKey(userId) { return STORAGE_PREFIX + String(userId) }
+function currentOwner() {
+  const user = session.getUser()
+  return user?.usuarioId == null
+    ? { userId: 'anonymous', generation: 0 }
+    : { userId: Number(user.usuarioId), generation: session.generation() }
+}
+function readStored(owner) {
+  if (!owner) return null
+  try {
+    const stored = sessionStorage.getItem(storageKey(owner.userId))
+    if (!stored) return null
+    const draft = JSON.parse(stored)
+    return draft?.ownerId === owner.userId && draft?.sessionGeneration === owner.generation ? draft : null
+  } catch { return null }
+}
+export const getSaleDraft = () => {
+  const owner = currentOwner()
+  if (!owner) { currentDraft = null; return null }
+  if (currentDraft?.ownerId !== owner.userId || currentDraft?.sessionGeneration !== owner.generation) currentDraft = readStored(owner)
+  return currentDraft
+}
+export const saveSaleDraft = (value) => {
+  const owner = currentOwner()
+  if (!owner) return null
+  currentDraft = Object.assign(value, { ownerId: owner.userId, sessionGeneration: owner.generation })
+  try { sessionStorage.setItem(storageKey(owner.userId), JSON.stringify(currentDraft)) } catch { /* storage indisponível */ }
+  return currentDraft
+}
+export const clearSaleDraft = () => {
+  const owner = currentOwner()
+  currentDraft = null
+  if (owner) { try { sessionStorage.removeItem(storageKey(owner.userId)) } catch { /* storage indisponível */ } }
+}
 export function localDateTime(now = new Date()) {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19)
 }

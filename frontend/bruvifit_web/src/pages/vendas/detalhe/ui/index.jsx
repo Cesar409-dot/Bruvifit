@@ -22,7 +22,7 @@ export function SaleDetailPage() {
   const [confirmation, setConfirmation] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState(location.state?.confirmedNow ? 'Pedido salvo com sucesso.' : '')
+  const [success, setSuccess] = useState(location.state?.success || (location.state?.confirmedNow ? 'Venda realizada com sucesso.' : ''))
   const inFlight = useRef(false)
   async function executeAction() {
     if (!confirmation || inFlight.current) return

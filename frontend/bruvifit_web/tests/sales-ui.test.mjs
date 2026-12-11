@@ -6,6 +6,7 @@ import { filterSales, salesSummary, salesStatus, formatDate } from '../src/pages
 import { buildSalePayload, validateSale, getSaleDraft, saveSaleDraft, clearSaleDraft, localDateTime } from '../src/pages/vendas/model/sale-draft.js'
 import { salesError } from '../src/pages/vendas/api/sales-api.js'
 import { formatMoney } from '../src/pages/produtos/model/product-model.js'
+import { todayLocalDate, validateDateRange } from '../src/components/ui/date-range.js'
 
 async function compile(path, exports) {
   const url = new URL(path, import.meta.url)
@@ -37,6 +38,7 @@ function mount(code, name, data = base, overrides = {}, props = {}) {
     useSales: () => data, session: { getUser: () => ({ usuarioId: 3, nome: 'Vendedor real' }) },
     jsx: (type, props, ...children) => ({ type, props: { ...props, children } }),
     PageHeader: 'PageHeader', Button: 'Button', StatusPanel: 'StatusPanel', StatusBadge: 'StatusBadge', SelectField: 'SelectField', TextField: 'TextField',
+    DateRangeFields: 'DateRangeFields', Pagination: 'Pagination', todayLocalDate, validateDateRange,
     Inbox: 'Inbox', Plus: 'Plus', Trash2: 'Trash2', styles: {}, formatMoney, priceMoney: formatMoney,
     filterSales, salesSummary, salesStatus, formatDate, buildSalePayload, validateSale, getSaleDraft, saveSaleDraft, clearSaleDraft, localDateTime, salesError,
     salesApi: {}, ...overrides,
@@ -55,7 +57,7 @@ test('listagem real pagina e recalcula os três indicadores após filtros', () =
   const orders = Array.from({ length: 8 }, (_, i) => ({ ...detail.pedido, id: i + 1, status: 'CONCLUIDO' }))
   const view = mount(listCode, 'SalesPage', { ...base, orders })
   assert.match(text(view.render()), /160/)
-  find(view.render(), (n) => n.props?.['aria-label'] === 'Próxima página').props.onClick()
+  find(view.render(), (n) => n.type === 'Pagination').props.onPageChange(2)
   assert.match(text(view.render()), /Mostrando 7–8 de 8/)
   find(view.render(), (n) => n.props?.id === 'sales-search').props.onChange({ target: { value: 'Cliente real' } })
   find(view.render(), (n) => n.props?.id === 'sales-status').props.onChange({ target: { value: 'Pendente' } })

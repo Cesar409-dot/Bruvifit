@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '../../../../components/layout/PageHeader.jsx'
 import { Button } from '../../../../components/ui/Button.jsx'
 import { StatusPanel } from '../../../../components/ui/StatusPanel.jsx'
@@ -11,8 +11,7 @@ import styles from './index.module.css'
 
 export function SaleReviewPage() {
   const navigate = useNavigate()
-  const location = useLocation()
-  const draft = location.state?.draft || getSaleDraft()
+  const draft = getSaleDraft()
   const data = useSales('form', draft?.pedidoId || null)
   const pending = useRef(null)
   const inFlight = useRef(false)
@@ -41,7 +40,8 @@ export function SaleReviewPage() {
     try {
       const order = await salesApi.save(draft, pending.current)
       clearSaleDraft()
-      navigate('/vendas/' + order.id, { replace: true, state: { confirmedNow: true } })
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bruvifit:notification-created'))
+      navigate('/vendas/' + order.id, { replace: true, state: { confirmedNow: true, success: 'Venda realizada com sucesso.' } })
     } catch (error) { setError(salesError(error)) }
     finally { inFlight.current = false; setSaving(false) }
   }

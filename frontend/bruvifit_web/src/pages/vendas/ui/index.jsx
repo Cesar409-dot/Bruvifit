@@ -7,6 +7,9 @@ import { StatusBadge } from '../../../components/ui/StatusBadge.jsx'
 import { formatMoney } from '../../produtos/model/product-model.js'
 import { useSales } from '../model/use-sales.js'
 import { StatusPanel } from '../../../components/ui/StatusPanel.jsx'
+import { Pagination } from '../../../components/ui/Pagination.jsx'
+import { DateRangeFields } from '../../../components/ui/DateRangeFields.jsx'
+import { todayLocalDate, validateDateRange } from '../../../components/ui/date-range.js'
 import { filterSales, formatDate, salesStatus, salesSummary } from '../model/sales-model.js'
 import styles from './index.module.css'
 
@@ -27,6 +30,7 @@ export function SalesPage() {
   const [filters, setFilters] = useState(emptyFilters)
   const [appliedFilters, setAppliedFilters] = useState(emptyFilters)
   const [page, setPage] = useState(1)
+  const [filterError, setFilterError] = useState('')
 
   const clientNames = useMemo(() => new Map(clients.map((client) => [Number(client.id), client.nome])), [clients])
   const filteredOrders = useMemo(
@@ -40,6 +44,9 @@ export function SalesPage() {
 
   function applyFilters(event) {
     event.preventDefault()
+    const dateValidation = validateDateRange(filters.from, filters.to, { max: todayLocalDate() })
+    if (dateValidation) { setFilterError(dateValidation); return }
+    setFilterError('')
     setAppliedFilters(filters)
     setPage(1)
   }
@@ -47,6 +54,7 @@ export function SalesPage() {
   function clearFilters() {
     setFilters(emptyFilters)
     setAppliedFilters(emptyFilters)
+    setFilterError('')
     setPage(1)
   }
 
@@ -85,12 +93,7 @@ export function SalesPage() {
               <input id="sales-search" value={filters.query} onChange={(event) => setFilters({ ...filters, query: event.target.value })} placeholder="Número do pedido ou cliente" />
               <small>Busque por número ou cliente.</small>
             </label>
-            <label className={styles.field} htmlFor="sales-from">Data inicial
-              <input id="sales-from" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
-            </label>
-            <label className={styles.field} htmlFor="sales-to">Data final
-              <input id="sales-to" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
-            </label>
+            <DateRangeFields idPrefix="sales" startKey="from" endKey="to" start={filters.from} end={filters.to} max={todayLocalDate()} onChange={(key, value) => setFilters({ ...filters, [key]: value })} />
             <label className={styles.field} htmlFor="sales-client">Cliente
               <select id="sales-client" value={filters.client} onChange={(event) => setFilters({ ...filters, client: event.target.value })}>
                 <option value="">Todos</option>{clients.map((client) => <option key={client.id} value={client.nome}>{client.nome}</option>)}
@@ -107,6 +110,7 @@ export function SalesPage() {
               </select>
             </label>
           </div>
+          {filterError ? <p role="alert">{filterError}</p> : null}
           <div className={styles.filterActions}>
             <Button variant="outline" type="button" onClick={clearFilters}>Limpar</Button>
             <Button type="submit">Aplicar filtros</Button>
@@ -147,11 +151,7 @@ export function SalesPage() {
         )}
         <div className={styles.pagination}>
           <span>Mostrando {filteredOrders.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filteredOrders.length)} de {filteredOrders.length} pedidos</span>
-          <nav aria-label="Paginação das vendas">
-            <Button size="sm" variant="outline" disabled={page <= 1} aria-label="Página anterior" onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</Button>
-            <span aria-current="page">{page} / {pageCount}</span>
-            <Button size="sm" variant="outline" disabled={page >= pageCount} aria-label="Próxima página" onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>›</Button>
-          </nav>
+          <Pagination pagina={page} totalPaginas={pageCount} ariaLabel="Paginação das vendas" onPageChange={setPage} />
         </div>
       </section>
 
