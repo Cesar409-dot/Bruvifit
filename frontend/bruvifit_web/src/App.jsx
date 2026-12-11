@@ -30,6 +30,8 @@ import { canAccessModule } from './shared/auth/permissions.js';
 import { SettingsPage } from './pages/configuracao/ui/index.jsx';
 import { restoreSession } from './shared/auth/auth-repository.js';
 import { DashboardPage } from './pages/dashboard/ui/index.jsx';
+import { showcaseEnabled } from './shared/config/showcase.js';
+import { devAuthBypass } from './shared/config/dev-auth.js';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -78,12 +80,12 @@ function ProtectedRoutes() {
 
   if (authState === 'expired' && !currentUser) return <Navigate to="/acesso?motivo=sessao-expirada" replace />;
 
-  if (!session.isAuthenticated() && authState !== 'expired') {
-    return <Navigate to="/acesso" replace />;
+  if (!devAuthBypass && !session.isAuthenticated() && authState !== 'expired') {
+    return <Navigate to={devAuthBypass ? '/clientes' : '/acesso'} replace />;
   }
 
   const role = currentUser?.role;
-  if (!canAccessModule(role, pathname)) {
+  if (!devAuthBypass && !canAccessModule(role, pathname)) {
     return <AccessDenied />;
   }
 
@@ -99,7 +101,7 @@ function ProtectedRoutes() {
         <Route path="/clientes/novo" element={<ClienteFormPage />} />
         <Route path="/clientes/:id" element={<ClientePerfilPage />} />
         <Route path="/clientes/:id/editar" element={<ClienteFormPage />} />
-        <Route path="/estados" element={<EstadosClientesPage />} />
+        <Route path="/estados" element={showcaseEnabled ? <EstadosClientesPage /> : <Navigate to="/clientes" replace />} />
 
         <Route path="/produtos" element={<Navigate to="/estoque" replace />} />
         <Route path="/produtos/*" element={<LegacyProductRoute />} />
@@ -157,7 +159,7 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<Navigate to="/acesso" replace />} />
-        <Route path="/acesso" element={session.isAuthenticated() ? <Navigate to="/dashboard" replace /> : <AccessPage />} />
+            <Route path="/acesso" element={session.isAuthenticated() || devAuthBypass ? <Navigate to={devAuthBypass ? '/clientes' : '/dashboard'} replace /> : <AccessPage />} />
         <Route path="/*" element={<ProtectedRoutes />} />
       </Routes>
     </>

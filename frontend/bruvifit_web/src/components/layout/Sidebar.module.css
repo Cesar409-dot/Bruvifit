@@ -5,8 +5,8 @@
   display: flex;
   width: var(--sidebar-largura);
   flex-direction: column;
-  gap: 26px;
-  padding: 28px 24px;
+  gap: 16px;
+  padding: 20px 20px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -36,8 +36,8 @@
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  width: 184px;
-  height: 72px;
+  width: 168px;
+  height: 58px;
   padding: 0;
   overflow: hidden;
   border-radius: 0;
@@ -60,17 +60,17 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .link {
   display: flex;
   min-width: 0;
-  height: 44px;
+  height: 38px;
   flex: 0 0 auto;
   align-items: center;
   gap: 12px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: 8px;
   color: var(--cor-texto-sobre-escuro);
   text-align: left;
@@ -103,10 +103,10 @@
 
 .userCard {
   margin-top: auto;
-  padding: 16px;
+  padding: 12px;
   border-radius: 12px;
   background: var(--cor-primaria-hover);
-  font-size: 12px;
+  font-size: 11px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -120,7 +120,7 @@
 
 .userName {
   color: var(--cor-texto-sobre-escuro);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   font-family: 'Manrope:Bold', sans-serif;
 }
@@ -157,12 +157,13 @@
 @media (max-width: 1024px) {
   .sidebar {
     width: 210px;
-    padding: 24px 16px;
+    gap: 14px;
+    padding: 18px 16px;
   }
 
   .brand {
-    width: 178px;
-    height: 72px;
+    width: 170px;
+    height: 58px;
   }
 }
 

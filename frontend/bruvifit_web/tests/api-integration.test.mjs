@@ -39,17 +39,18 @@ test('login envia email/senha, preserva o contrato da sessão e usa Bearer na li
     usuarioId: 1, nome: 'Teste', email: credentials.email, roles: ['ROLE_VENDEDOR'],
   };
   apiClient.defaults.adapter = async (config) => {
-    assert.equal(config.url, '/api/auth/login');
-    assert.equal(config.method, 'post');
-    assert.deepEqual(JSON.parse(config.data), credentials);
+    if (config.url === '/api/auth/login') {
+      assert.equal(config.method, 'post');
+      assert.deepEqual(JSON.parse(config.data), credentials);
+      return { data: response, config, status: 200, headers: {} };
+    }
+    assert.equal(config.url, '/api/auth/me');
     return { data: response, config, status: 200, headers: {} };
   };
   session.setSession(await login(credentials.email, credentials.senha));
   assert.equal(session.getToken(), response.token);
   assert.equal(session.getUser().role, 'VENDEDOR');
-  const saved = JSON.parse([...storage.values()][0]);
-  assert.equal(saved.expiraEm, response.expiraEm);
-  assert.equal(typeof saved.criadoEm, 'number');
+  assert.equal(storage.size, 0);
 
   const rows = [{ id: 1, nome: 'Cliente de teste', ativo: true }];
   apiClient.defaults.adapter = async (config) => {

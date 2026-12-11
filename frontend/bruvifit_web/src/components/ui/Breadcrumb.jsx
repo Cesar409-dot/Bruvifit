@@ -12,7 +12,7 @@ export function Breadcrumb({ items }) {
               {item.label}
             </Link>
           ) : (
-            <span className={styles.current}>{item.label}</span>
+            <span className={styles.current} aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>
           )}
         </span>
       ))}

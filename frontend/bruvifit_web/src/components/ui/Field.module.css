@@ -35,6 +35,21 @@
   border-color: var(--cor-acento);
 }
 
+.input:hover:not(:disabled):not([readonly]) {
+  border-color: var(--cor-acento);
+}
+
+.input:disabled {
+  background: var(--cor-fundo);
+  color: var(--cor-texto-secundario);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.input[readonly] {
+  background: var(--cor-fundo);
+}
+
 .inputErro {
   border: 1px solid var(--cor-erro);
   box-shadow: inset 0 0 0 1px var(--cor-erro);

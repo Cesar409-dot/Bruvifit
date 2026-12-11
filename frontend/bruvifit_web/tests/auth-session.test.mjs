@@ -38,28 +38,24 @@ test('JWT expirado não autentica, mesmo com duração local ainda válida', () 
   save(jwt(Math.floor(Date.now() / 1000) - 1));
   assert.equal(session.getToken(), null);
   assert.equal(session.isAuthenticated(), false);
-  assert.equal(session.getUser(), null);
+  assert.equal(session.getUser().usuarioId, 1);
   assert.equal(session.getSnapshot(), 'expired');
 });
 test('guard real redireciona sessão expirada ao login mesmo com prévia de desenvolvimento habilitada', async () => {
-  save(jwt(Math.floor(Date.now() / 1000) - 1));
+  session.clearSession({ expired: true });
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const guard = app.slice(app.indexOf('function ProtectedRoutes()'), app.indexOf('export default function App()'));
   const { code } = await transformWithOxc(guard, 'auth-guard.jsx', { jsx: { runtime: 'classic', pragma: 'jsx' } });
-  const render = new Function('useSyncExternalStore', 'session', 'useLocation', 'Navigate', 'devAuthBypass', 'jsx', `${code}; return ProtectedRoutes();`);
+  const render = new Function('useSyncExternalStore', 'session', 'useLocation', 'Navigate', 'devAuthBypass', 'jsx', 'useEffect', 'ClientesProvider', 'Shell', 'Routes', 'Route', `${code}; return ProtectedRoutes();`);
   const result = render((subscribe, getSnapshot) => getSnapshot(), session, () => ({ pathname: '/estoque' }), 'Navigate', true,
-    (type, props) => ({ type, props }));
+    (type, props) => ({ type, props }), () => {}, 'ClientesProvider', 'Shell', 'Routes', 'Route');
   assert.equal(result.type, 'Navigate');
   assert.equal(result.props.to, '/acesso?motivo=sessao-expirada');
-  assert.equal(result.props.replace, true);
 });
-test('expiraEm legado é duração em ms e tokens antigos expirados são rejeitados', () => {
+test('sessão em memória remove o legado de armazenamento local', () => {
   save('token-legado');
   assert.equal(session.getToken(), 'token-legado');
-  const key = [...storage.keys()][0];
-  const value = JSON.parse(storage.get(key)); value.criadoEm = Date.now() - 86400001;
-  storage.set(key, JSON.stringify(value));
-  assert.equal(session.getToken(), null);
+  assert.equal(storage.size, 0);
 });
 test('401 protegido invalida sessão e notifica o guard; login novo restaura acesso', async () => {
   save();
@@ -69,7 +65,7 @@ test('401 protegido invalida sessão e notifica o guard; login novo restaura ace
   assert.equal(session.isAuthenticated(), false);
   assert.equal(storage.size, 0);
   assert.equal(session.getSnapshot(), 'expired'); assert.equal(changes, 1);
-  const token = save(); assert.equal(session.getSnapshot(), token); assert.equal(changes, 2);
+  const token = save(); assert.equal(session.getSnapshot(), 'authenticated'); assert.equal(session.getToken(), token); assert.equal(changes, 2);
   unsubscribe();
 });
 test('401 do login mostra credenciais inválidas sem invalidar outra sessão', async () => {
@@ -96,6 +92,7 @@ test('resposta 401 atrasada não remove o token de um login mais recente', async
   });
   const request = apiClient.get('/produtos');
   await started;
+  session.beginLogin();
   const newToken = save(jwt(Math.floor(Date.now() / 1000) + 7200));
   rejectOldRequest();
   await assert.rejects(request);

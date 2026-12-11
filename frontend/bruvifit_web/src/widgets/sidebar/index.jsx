@@ -1,4 +1,5 @@
 import { modules } from '../../shared/config/modules.js'
+import { useNavigate } from 'react-router-dom'
 import './styles.css'
 import dashboardIcon from '../../shared/assets/figma-products/3cbb5.svg'
 import productsIcon from '../../shared/assets/figma-products/ac10a.svg'
@@ -26,6 +27,7 @@ const navIcons = {
 }
 
 export function Sidebar({ currentPath }) {
+  const navigate = useNavigate()
   const navigationRoutes = modules.filter((module) => module.path !== '/acesso')
 
   return (
@@ -41,9 +43,7 @@ export function Sidebar({ currentPath }) {
             key={route.path}
             aria-current={currentPath === route.path ? 'page' : undefined}
             type="button"
-            onClick={() => {
-              window.location.hash = route.path
-            }}
+            onClick={() => navigate(route.path)}
           >
             <img src={navIcons[route.path]} alt="" />
             <span>{route.path === '/configuracao' ? 'Configurações' : route.label}</span>

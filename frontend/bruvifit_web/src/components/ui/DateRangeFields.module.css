@@ -1,0 +1,5 @@
+.range { display: contents; }
+.range label { display: flex; flex-direction: column; gap: var(--espaco-8); min-width: 0; }
+.range span { color: var(--cor-texto); font-size: 14px; font-weight: 600; }
+.range input { min-height: 44px; border: 1px solid var(--cor-borda); border-radius: var(--raio-input); background: var(--cor-superficie); color: var(--cor-texto); padding: 0 var(--espaco-12); font: 400 14px/1 var(--fonte-corpo); }
+.range input:focus-visible { outline: var(--foco); outline-offset: var(--foco-offset); }

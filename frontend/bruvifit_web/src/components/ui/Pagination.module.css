@@ -3,3 +3,5 @@
 .button::after { content: ''; position: absolute; inset: -4px; }
 .button:disabled { opacity: 0.5; cursor: not-allowed; }
 .active { background: var(--cor-primaria); color: #FFFFFF; border-color: var(--cor-primaria); }
+.button:focus-visible { outline: var(--foco); outline-offset: var(--foco-offset); }
+.ellipsis { display: inline-flex; width: 24px; justify-content: center; color: var(--cor-texto-secundario); }

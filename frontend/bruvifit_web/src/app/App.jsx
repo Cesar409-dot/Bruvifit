@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { MainLayout } from '../widgets/main-layout/index.jsx'
 import { Sidebar } from '../widgets/sidebar/index.jsx'
 import { AccessPage } from '../pages/acesso/ui/index.jsx'
@@ -32,20 +32,14 @@ function matchRoute(path) {
   return { ...withParams, params }
 }
 
-function getCurrentRoute() {
-  const path = window.location.hash.replace(/^#/, '') || '/clientes'
+function getCurrentRoute(path = window.location.pathname) {
+  path = path || '/clientes'
   return matchRoute(path)
 }
 
 export default function App() {
-  const [route, setRoute] = useState(getCurrentRoute)
-
-  useEffect(() => {
-    const updateRoute = () => setRoute(getCurrentRoute())
-    window.addEventListener('hashchange', updateRoute)
-
-    return () => window.removeEventListener('hashchange', updateRoute)
-  }, [])
+  const location = useLocation()
+  const route = getCurrentRoute(location.pathname)
 
   const Page = route.path === '/acesso' ? AccessPage : route.component
   const currentLabel = route.path === '/configuracao' ? 'Configurações' : route.label

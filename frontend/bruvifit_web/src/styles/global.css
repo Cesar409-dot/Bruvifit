@@ -19,7 +19,7 @@ body {
   background: var(--cor-fundo);
   color: var(--cor-texto);
   font: 400 16px/1.5 var(--fonte-corpo);
-  min-width: 1280px;
+  min-width: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

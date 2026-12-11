@@ -55,7 +55,9 @@ export function Sidebar() {
                 item.to === "/vendas" ||
                 item.to === "/fornecedores" ||
                 item.to === "/configuracao" ||
-                item.to === "/funcionarios"
+                item.to === "/funcionarios" ||
+                item.to === "/financeiro" ||
+                item.to === "/relatorios"
               )
             }
             className={({ isActive }) =>

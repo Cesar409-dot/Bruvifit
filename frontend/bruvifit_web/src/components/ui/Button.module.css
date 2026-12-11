@@ -46,6 +46,21 @@
   background: var(--cor-verde-suave);
 }
 
+.secondary {
+  background: var(--cor-superficie);
+  color: var(--cor-primaria);
+  border: 1px solid var(--cor-borda);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--cor-verde-suave);
+}
+
+.button:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-offset);
+}
+
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

@@ -38,6 +38,9 @@
   background: var(--cor-verde-suave);
 }
 
+/* O sino fica oculto temporariamente; a lógica de notificações permanece disponível. */
+.notifications > .iconButton { display: none; }
+
 .notifications { position: relative; }
 .notificationBadge { position: absolute; top: 2px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: 999px; background: #b42318; color: white; font-size: 10px; font-weight: 700; line-height: 1; }
 .notificationMenu { position: absolute; right: 0; top: calc(100% + 8px); width: min(360px, calc(100vw - 32px)); max-height: 420px; overflow: auto; border: 1px solid var(--cor-borda-suave); border-radius: 10px; background: var(--cor-superficie); box-shadow: var(--sombra-card); z-index: 30; }

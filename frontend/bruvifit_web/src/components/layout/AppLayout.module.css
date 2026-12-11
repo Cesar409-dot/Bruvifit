@@ -15,6 +15,11 @@
   background: var(--cor-fundo);
 }
 
+@media (max-width: 1024px) and (min-width: 721px) {
+  .mainColumn { margin-left: 210px; }
+  .main { padding: var(--espaco-24); }
+}
+
 @media (max-width: 720px) {
   .mainColumn {
     margin-left: 0;

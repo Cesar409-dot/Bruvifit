@@ -17,27 +17,47 @@ export function Topbar({ sectionLabel = 'Clientes' }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
   const [notificationsError, setNotificationsError] = useState('')
+  const [notificationsLoading, setNotificationsLoading] = useState(false)
+  const [notificationsLoaded, setNotificationsLoaded] = useState(false)
   const notificationsRegion = useRef(null)
+  const notificationsRequest = useRef(0)
+  const notificationsTrigger = useRef(null)
   const unread = notifications.filter(item => !item.lida).length
   const loadNotifications = useCallback(async () => {
     if (!session.getToken()) return
+    const requestId = ++notificationsRequest.current
+    setNotificationsLoading(true)
     try {
       const { data } = await apiClient.get('/alertas/notificacoes')
-      setNotifications(Array.isArray(data) ? data : [])
+      if (!Array.isArray(data)) throw new Error('Resposta inválida')
+      if (requestId !== notificationsRequest.current) return
+      setNotifications(data)
       setNotificationsError('')
+      setNotificationsLoaded(true)
     } catch {
-      setNotificationsError('Não foi possível carregar as notificações.')
+      if (requestId === notificationsRequest.current) {
+        setNotificationsError('Não foi possível carregar as notificações.')
+        setNotificationsLoaded(true)
+      }
+    } finally {
+      if (requestId === notificationsRequest.current) setNotificationsLoading(false)
     }
   }, [])
   useEffect(() => {
     const initial = window.setTimeout(loadNotifications, 0)
     const timer = window.setInterval(loadNotifications, 30000)
-    return () => { window.clearTimeout(initial); window.clearInterval(timer) }
-  }, [loadNotifications, user?.usuarioId])
+    const refreshAfterSale = () => {
+      const refresh = window.setTimeout(loadNotifications, 300)
+      window.setTimeout(loadNotifications, 1500)
+      return refresh
+    }
+    window.addEventListener('bruvifit:notification-created', refreshAfterSale)
+    return () => { window.clearTimeout(initial); window.clearInterval(timer); window.removeEventListener('bruvifit:notification-created', refreshAfterSale) }
+  }, [loadNotifications, user?.usuarioId, pathname])
   useEffect(() => {
     if (!notificationsOpen) return undefined
     const close = event => { if (!notificationsRegion.current?.contains(event.target)) setNotificationsOpen(false) }
-    const escape = event => { if (event.key === 'Escape') setNotificationsOpen(false) }
+    const escape = event => { if (event.key === 'Escape') { setNotificationsOpen(false); notificationsTrigger.current?.focus() } }
     document.addEventListener('pointerdown', close)
     document.addEventListener('keydown', escape)
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape) }
@@ -65,15 +85,16 @@ export function Topbar({ sectionLabel = 'Clientes' }) {
     <div className={styles.left}><Breadcrumb items={[{ label: 'BruVi Fit' }, { label: sectionLabel }, ...(pathname === '/estoque/produtos/novo' ? [{ label: 'Novo produto' }] : [])]} /></div>
     <div className={styles.right}>
       <div className={styles.notifications} ref={notificationsRegion}>
-        <button type="button" className={styles.iconButton} aria-label={`Notificações${unread ? `, ${unread} não lidas` : ''}`}
+        <button ref={notificationsTrigger} type="button" className={styles.iconButton} aria-label={`Notificações${unread ? `, ${unread} não lidas` : ''}`}
           aria-expanded={notificationsOpen} aria-controls="notifications-menu"
           onClick={() => { const next = !notificationsOpen; setNotificationsOpen(next); if (next) loadNotifications() }}>
           <Bell size={20} aria-hidden="true" />{unread > 0 && <span className={styles.notificationBadge}>{unread > 9 ? '9+' : unread}</span>}
         </button>
         {notificationsOpen && <section id="notifications-menu" className={styles.notificationMenu} aria-label="Notificações">
           <header><strong>Notificações</strong><span>{unread} não lidas</span></header>
-          {notificationsError && <p className={styles.notificationError} role="alert">{notificationsError}</p>}
-          {!notificationsError && notifications.length === 0 && <p className={styles.emptyNotifications}>Nenhuma notificação.</p>}
+          {notificationsLoading && <p className={styles.emptyNotifications} role="status">Carregando notificações…</p>}
+          {notificationsError && <div className={styles.notificationError} role="alert"><p>{notificationsError}</p><button type="button" onClick={loadNotifications}>Tentar novamente</button></div>}
+          {!notificationsLoading && notificationsLoaded && !notificationsError && notifications.length === 0 && <p className={styles.emptyNotifications}>Nenhuma notificação.</p>}
           <ul>{notifications.map(item => <li key={item.id} className={!item.lida ? styles.unreadNotification : ''}>
             <button type="button" onClick={() => markNotificationRead(item)} aria-label={`${item.lida ? 'Lida' : 'Marcar como lida'}: ${item.titulo}`}>
               <strong>{item.titulo}</strong><span>{item.descricao}</span>

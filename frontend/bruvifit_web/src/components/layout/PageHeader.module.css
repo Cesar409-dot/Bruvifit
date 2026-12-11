@@ -4,6 +4,7 @@
   justify-content: space-between;
   margin-bottom: var(--espaco-24);
   gap: var(--espaco-16);
+  flex-wrap: wrap;
 }
 
 .left {
@@ -33,4 +34,10 @@
   align-items: center;
   gap: var(--espaco-12);
   flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .titulo { font-size: 28px; }
+  .acoes { width: 100%; }
+  .acoes > * { flex: 1 1 auto; }
 }
