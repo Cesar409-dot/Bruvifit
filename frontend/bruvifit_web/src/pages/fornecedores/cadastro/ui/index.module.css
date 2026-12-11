@@ -9,6 +9,8 @@
 .field input, .field select { width: 100%; min-height: var(--controle-altura); border: 1px solid var(--cor-borda-suave); border-radius: var(--raio-input); background: var(--cor-superficie); padding: 0 14px; color: var(--cor-texto); font: inherit; font-size: 14px; font-weight: 400; }
 .field input:focus-visible, .field select:focus-visible { outline: var(--foco); outline-offset: var(--foco-offset); }
 .field small { color: var(--cor-texto-secundario); font-size: 12px; font-weight: 400; }
+.span2 { grid-column: span 2; }
+.cepField { display: flex; min-width: 0; flex-direction: column; gap: var(--espaco-8); }
 .formActions { display: flex; justify-content: flex-end; gap: var(--espaco-12); }
 .footer { border-top: 1px solid var(--cor-borda-suave); padding-top: var(--espaco-12); }
-@media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } .formActions { justify-content: flex-start; flex-wrap: wrap; } }
+@media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } .span2 { grid-column: auto; } .formActions { justify-content: flex-start; flex-wrap: wrap; } }

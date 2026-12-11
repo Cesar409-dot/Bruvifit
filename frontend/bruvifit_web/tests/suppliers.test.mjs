@@ -56,9 +56,9 @@ function mount(code, name, data = {}, overrides = {}, props = {}) {
     useState(initial) { const i = cursor++; if (!(i in state)) state[i] = typeof initial === 'function' ? initial() : initial; return [state[i], (v) => { state[i] = typeof v === 'function' ? v(state[i]) : v }] },
     useRef(initial) { const i = cursor++; if (!(i in state)) state[i] = { current: initial }; return state[i] }, useEffect() {}, useMemo: (fn) => fn(),
     useNavigate: () => (path, options) => navigations.push({ path, options }), useParams: () => ({ id: '9' }), useLocation: () => ({}), useSuppliers: () => data,
-    jsx: (type, props, ...children) => ({ type, props: { ...props, children } }), Link: 'Link', PageHeader: 'PageHeader', Card: 'Card', Button: 'Button', StatCard: 'StatCard', StatusBadge: 'StatusBadge', StatusPanel: 'StatusPanel',
+    jsx: (type, props, ...children) => ({ type, props: { ...props, children } }), Link: 'Link', ButtonLink: 'ButtonLink', Pagination: 'Pagination', PageHeader: 'PageHeader', Card: 'Card', Button: 'Button', StatCard: 'StatCard', StatusBadge: 'StatusBadge', StatusPanel: 'StatusPanel',
     Plus: 'Plus', Search: 'Search', RotateCcw: 'RotateCcw', ArrowRight: 'ArrowRight', ArrowLeft: 'ArrowLeft', Save: 'Save', Pencil: 'Pencil', Archive: 'Archive', styles: {},
-    blankSupplier, states, supplierStatus, filterSuppliers, supplierPayload, validateSupplier, suppliersApi: {}, supplierError, ...overrides,
+    blankSupplier, states, supplierStatus, filterSuppliers, supplierPayload, validateSupplier, consultarCep: async () => ({ logradouro: 'Rua ViaCEP', localidade: 'São Paulo', uf: 'SP' }), suppliersApi: {}, supplierError, ...overrides,
   }
   const components = new Function(...Object.keys(deps), code)(...Object.values(deps))
   return { render: () => { cursor = 0; return components[name](props) }, navigations }
@@ -72,7 +72,7 @@ test('listagem mostra registros reais, paginação, filtros e estados vazios/err
   const suppliers = Array.from({ length: 8 }, (_, i) => ({ ...supplier, id: i, nome: 'Fornecedor ' + i }))
   const view = mount(listCode, 'SuppliersPage', { suppliers, loading: false, error: '' })
   assert.equal(nodes(view.render()).filter((n) => n.type === 'tr').length, 7)
-  click(view.render(), 'Próxima'); assert.match(text(view.render()), /Página 2 de 2/)
+  find(view.render(), (n) => n.type === 'Pagination').props.onPageChange(2); assert.match(text(view.render()), /Página 2 de 2/)
   find(view.render(), (n) => n.props?.id === 'supplier-search').props.onChange({ target: { value: 'ausente' } })
   find(view.render(), (n) => n.type === 'form').props.onSubmit({ preventDefault() {} }); assert.match(text(view.render()), /Nenhum fornecedor encontrado/)
   const failed = mount(listCode, 'SuppliersPage', { suppliers: [], error: 'Falha de conexão' })

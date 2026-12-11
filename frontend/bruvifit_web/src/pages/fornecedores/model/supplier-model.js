@@ -1,5 +1,5 @@
 export const states = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
-export const blankSupplier = { nome: '', razaoSocial: '', cnpj: '', nomeContato: '', contato: '', email: '', ativo: true, cep: '', logradouro: '', complemento: '', cidade: '', uf: '' }
+export const blankSupplier = { nome: '', razaoSocial: '', cnpj: '', nomeContato: '', contato: '', email: '', ativo: true, cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' }
 export const supplierStatus = (supplier) => supplier.ativo ? 'Ativo' : 'Inativo'
 export const text = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export function filterSuppliers(suppliers, filters) {

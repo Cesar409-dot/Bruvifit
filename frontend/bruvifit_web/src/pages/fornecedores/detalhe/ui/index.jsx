@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Pencil, ArrowLeft, Archive } from 'lucide-react'
 import { PageHeader } from '../../../../components/layout/PageHeader.jsx'
 import { Button } from '../../../../components/ui/Button.jsx'
+import { ButtonLink } from '../../../../components/ui/ButtonLink.jsx'
 import { Card } from '../../../../components/ui/Card.jsx'
 import { StatusBadge } from '../../../../components/ui/StatusBadge.jsx'
 import { StatusPanel } from '../../../../components/ui/StatusPanel.jsx'
@@ -48,7 +49,7 @@ export function SupplierDetail({ data }) {
     <main className={styles.page}>
       <PageHeader titulo={supplier.nome}
         subtitulo={<span><Link to="/fornecedores">Fornecedores</Link> / Cadastro {supplier.ativo ? 'ativo' : 'inativo'}</span>}
-        acoes={<><Link to="/fornecedores"><Button variant="outline" icon={ArrowLeft}>Voltar</Button></Link><Link to={'/fornecedores/' + supplier.id + '/editar'}><Button icon={Pencil}>Editar fornecedor</Button></Link></>} />
+      acoes={<><ButtonLink to="/fornecedores" variant="outline" icon={ArrowLeft}>Voltar</ButtonLink><ButtonLink to={'/fornecedores/' + supplier.id + '/editar'} icon={Pencil}>Editar fornecedor</ButtonLink></>} />
       {notice ? <StatusPanel variante="sucesso" titulo={notice} role="status">Operação confirmada pelo servidor.</StatusPanel> : null}
       {error ? <StatusPanel variante="erro" titulo="Não foi possível concluir a operação" role="alert">{error}</StatusPanel> : null}
       <div className={styles.detailsGrid}>
@@ -60,7 +61,7 @@ export function SupplierDetail({ data }) {
         </div></Card>
         <Card titulo="Contato"><div className={styles.detailsCopy}>
           <strong>{present(supplier.nomeContato)}</strong><span>{present(supplier.email)}</span><span>{present(supplier.contato)}</span>
-          <Link to={'/fornecedores/' + supplier.id + '/editar'}><Button variant="outline" icon={Pencil}>Editar contato</Button></Link>
+          <ButtonLink to={'/fornecedores/' + supplier.id + '/editar'} variant="outline" icon={Pencil}>Editar contato</ButtonLink>
         </div></Card>
       </div>
       <Card titulo="Produtos associados">
@@ -81,7 +82,7 @@ export function SupplierDetail({ data }) {
       </Card>
       {confirming ? <Card titulo="Confirmar operação"><div role="alertdialog" aria-modal="false" aria-label="Confirmar operação">
         <p className={styles.bodyCopy}>{confirming === 'delete' ? 'Excluir definitivamente este fornecedor?' : supplier.ativo ? 'Inativar este fornecedor preservando os vínculos?' : 'Reativar este fornecedor?'}</p>
-        <div className={styles.actions}><Button variant="outline" disabled={saving} onClick={() => setConfirming('')}>Cancelar</Button><Button loading={saving} onClick={confirm}>Confirmar</Button></div>
+        <div className={styles.actions}><Button variant="outline" disabled={saving} onClick={() => setConfirming('')}>Cancelar</Button><Button loading={saving} loadingLabel="Confirmando…" onClick={confirm}>Confirmar</Button></div>
       </div></Card> : null}
       <footer className={styles.footer}>BruVi Fit · Gestão interna</footer>
     </main>

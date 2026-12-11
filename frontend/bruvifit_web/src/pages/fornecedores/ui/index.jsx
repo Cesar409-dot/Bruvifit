@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { Plus, Search, RotateCcw, ArrowRight } from 'lucide-react'
 import { PageHeader } from '../../../components/layout/PageHeader.jsx'
 import { Button } from '../../../components/ui/Button.jsx'
+import { ButtonLink } from '../../../components/ui/ButtonLink.jsx'
+import { Pagination } from '../../../components/ui/Pagination.jsx'
 import { Card } from '../../../components/ui/Card.jsx'
 import { StatCard } from '../../../components/ui/StatCard.jsx'
 import { StatusBadge } from '../../../components/ui/StatusBadge.jsx'
@@ -39,7 +41,7 @@ export function SuppliersPage() {
       <PageHeader
         titulo="Fornecedores"
         subtitulo="Gerencie contatos e vínculos com produtos"
-        acoes={<Link to="/fornecedores/novo"><Button icon={Plus}>Novo fornecedor</Button></Link>}
+        acoes={<ButtonLink to="/fornecedores/novo" icon={Plus}>Novo fornecedor</ButtonLink>}
       />
 
       {loading ? <StatusPanel variante="info" titulo="Carregando fornecedores" role="status">Consultando os registros.</StatusPanel> : null}
@@ -95,14 +97,14 @@ export function SuppliersPage() {
                 ))}</tbody>
               </table>
             </div>
-            <nav className={styles.filterActions} aria-label="Paginação de fornecedores"><Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Anterior</Button><span className={styles.tableNote}>{filtered.length} registros · Página {currentPage} de {pageCount}</span><Button variant="outline" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Próxima</Button></nav>
+            <div className={styles.filterActions}><span className={styles.tableNote}>{filtered.length} registros · Página {currentPage} de {pageCount}</span><Pagination pagina={currentPage} totalPaginas={pageCount} ariaLabel="Paginação de fornecedores" onPageChange={setPage} /></div>
           </>
         ) : (
           <div className={styles.empty}>
             <h3>Nenhum fornecedor encontrado</h3>
             <p>{suppliers.length ? 'Ajuste os filtros ou limpe a busca para ver os registros.' : 'Cadastre informações de contato e associe fornecedores aos produtos da loja.'}</p>
             <div className={styles.emptyActions}>
-              {!suppliers.length && <Link to="/fornecedores/novo"><Button icon={Plus}>Novo fornecedor</Button></Link>}
+              {!suppliers.length && <ButtonLink to="/fornecedores/novo" icon={Plus}>Novo fornecedor</ButtonLink>}
               <Button variant="outline" onClick={clear}>Limpar filtros</Button>
             </div>
           </div>
