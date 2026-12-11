@@ -6,6 +6,7 @@ import { goToProducts } from '../../model/navigation.js'
 import { createEmptyProductForm } from '../model/product-form.js'
 import { PRODUCT_CATEGORIES, PRODUCT_COLORS, PRODUCT_SIZES } from '../../model/product-model.js'
 import { errorMessage, productsRepository } from '../../api/products-repository.js'
+import { clearProductCreateOperation, getPendingProductCreateOperation, getProductCreateOperation, markProductChildCreated, markProductChildPending, markProductChildRejected, markProductRootCreated, markProductRootRejected, productCreateFingerprint, startProductCreateOperation } from '../model/product-create-operation.js'
 import styles from './index.module.css'
 
 const infoIcon = '/assets/a0377.svg'
@@ -59,24 +60,59 @@ export function ProductCreatePage() {
 
     try {
       const [rootVariant, ...childVariants] = variants
-      const saved = [await createProduct({
+      const rootPayload = {
           ...form,
           sku: rootVariant.sku.trim(),
           size: rootVariant.size,
           color: rootVariant.color,
           stock: getNumber(rootVariant.stock),
           minimum: getNumber(rootVariant.minimum),
-        })]
-      for (const variant of childVariants) {
-        saved.push(await productsRepository.createVariant(saved[0].id, {
-          ...form,
-          sku: variant.sku.trim(),
-          size: variant.size,
-          color: variant.color,
-          stock: getNumber(variant.stock),
-          minimum: getNumber(variant.minimum),
-        }))
+          status: 'Ativo',
+        }
+      const fingerprint = productCreateFingerprint(form, variants)
+      const pendingOperation = getPendingProductCreateOperation()
+      if (pendingOperation && pendingOperation.fingerprint !== fingerprint) throw new Error('Existe um cadastro anterior sem confirmação identificável. Consulte Produtos antes de iniciar outro envio.')
+      let operation = getProductCreateOperation(fingerprint)
+      if (operation?.root?.state === 'pending') throw new Error('A confirmação do produto principal não pôde ser identificada. Consulte Produtos antes de reenviar para evitar duplicidade.')
+      if (!operation || operation.root?.state === 'rejected') operation = startProductCreateOperation(fingerprint, variants.length)
+      let root = operation.root?.state === 'created' ? await productsRepository.get(operation.root.id) : null
+      if (!root) {
+        try {
+          root = await createProduct(rootPayload)
+          operation = markProductRootCreated(operation, root)
+        } catch (error) {
+          if (error?.response && error.response.status < 500) markProductRootRejected(operation)
+          throw error
+        }
       }
+      const saved = [root]
+      for (const [index, variant] of childVariants.entries()) {
+        const completed = operation.children?.[index]
+        if (completed?.state === 'created') {
+          saved.push(await productsRepository.get(completed.id))
+          continue
+        }
+        if (completed?.state === 'pending') throw new Error('A confirmação de uma variação não pôde ser identificada. Consulte o detalhe do produto antes de reenviar.')
+        operation = markProductChildPending(operation, index)
+        let child
+        try {
+          child = await productsRepository.createVariant(root.id, {
+            ...form,
+            sku: variant.sku.trim(),
+            size: variant.size,
+            color: variant.color,
+            stock: getNumber(variant.stock),
+            minimum: getNumber(variant.minimum),
+            status: 'Ativo',
+          })
+        } catch (error) {
+          if (error?.response && error.response.status < 500) operation = markProductChildRejected(operation, index)
+          throw error
+        }
+        operation = markProductChildCreated(operation, index, child)
+        saved.push(child)
+      }
+      clearProductCreateOperation()
       navigate(`/estoque/produtos/${saved[0].id}`, { replace: true, state: { flash: 'criado', variantCount: saved.length } })
     } catch (error) {
       setFeedback({ type: 'error', message: errorMessage(error) })
@@ -101,7 +137,7 @@ export function ProductCreatePage() {
           <h2 id="product-info-title" className={styles.sectionTitle}>Informações do produto</h2>
           <div className={styles.formGrid}>
             <Field label="Nome do produto" name="nome" placeholder="Ex.: Camiseta Basic" required maxLength={45} value={form.name} onChange={(event) => updateForm('name', event.target.value)} />
-            <Field label="Descrição" name="descricao" type="textarea" maxLength={200} value={form.description} onChange={(event) => updateForm('description', event.target.value)} />
+            <Field label="Descrição" name="descricao" type="textarea" placeholder="Descreva o produto" maxLength={200} value={form.description} onChange={(event) => updateForm('description', event.target.value)} />
             <Field label="Categoria" name="categoria" placeholder="Selecione uma categoria" options={PRODUCT_CATEGORIES} required value={form.category} onChange={(event) => updateForm('category', event.target.value)} />
             <Field label="Preço de custo" name="custo" type="number" placeholder="R$ 0,00" required value={form.cost} onChange={(event) => updateForm('cost', event.target.value)} />
             <Field label="Preço de venda" name="venda" type="number" placeholder="R$ 0,00" required value={form.price} onChange={(event) => updateForm('price', event.target.value)} />

@@ -88,11 +88,7 @@ export function toProduct(form) {
 }
 
 export function stockStatus(product) {
-  const qty = Number(product.stock) || 0
-  const minimum = Number(product.minimum ?? product.minimo) || 0
-  if (qty === 0) return 'Sem estoque'
-  if (qty <= minimum) return 'Baixo'
-  return 'Normal'
+  return getInventoryStatus(product.stock, product.minimum ?? product.minimo)
 }
 
 export function normalizeProduct(raw) {
@@ -131,3 +127,4 @@ export function filterProducts(products, filters) {
     && (filters.status === 'Todos' || product.status === filters.status)
     && (filters.stock === 'Todos' || stockStatus(product) === filters.stock))
 }
+import { getInventoryStatus } from '../../../shared/inventory-status.js'

@@ -11,7 +11,7 @@ const files = [
 ].map((path) => readFileSync(new URL(path, root), 'utf8'));
 
 test('Navegação de Produtos usa React Router em vez de hash', () => {
-  assert.match(navigation, /navigate\(`\/produtos\$\{suffix\}`\)/);
+  assert.match(navigation, /navigate\(suffix \? `\/estoque\/produtos\$\{suffix\}` : '\/estoque'\)/);
   assert.doesNotMatch(navigation, /window\.location\.hash/);
 
   for (const source of files) {

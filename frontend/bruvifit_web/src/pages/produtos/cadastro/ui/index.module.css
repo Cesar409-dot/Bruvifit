@@ -7,6 +7,12 @@
   color: var(--cor-texto);
 }
 
+.createPage > form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
 .headingRow {
   display: flex;
   align-items: center;
@@ -89,6 +95,29 @@
 
 .variantsHeading .sectionTitle {
   margin-bottom: 4px;
+}
+
+.variantsHeading .secondary {
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  font: 700 14px/1.4 var(--fonte-corpo), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.variantsHeading .secondary:hover {
+  border-color: var(--cor-primaria);
+  background: var(--cor-verde-suave);
+  transform: translateY(-1px);
+}
+
+.variantsHeading .secondary:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-offset);
 }
 
 .variantList {
@@ -294,6 +323,10 @@ select.control {
   .variantsHeading {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .variantsHeading .secondary {
+    width: 100%;
   }
 
   .headingRow {

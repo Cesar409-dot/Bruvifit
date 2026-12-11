@@ -7,6 +7,7 @@ import { StatCard } from '../../../components/ui/StatCard.jsx'
 import { FilterBar } from '../../../components/ui/FilterBar.jsx'
 import { TextField } from '../../../components/ui/TextField.jsx'
 import { SelectField } from '../../../components/ui/SelectField.jsx'
+import { Pagination } from '../../../components/ui/Pagination.jsx'
 import { productsRepository, errorMessage } from '../api/products-repository.js'
 import { PRODUCT_CATEGORIES, PRODUCT_STATUS, formatMoney, stockStatus, filterProducts } from '../model/product-model.js'
 import { goToProducts } from '../model/navigation.js'
@@ -254,29 +255,7 @@ export function ProductsPage({ embedded = false }) {
         </div>
         <div className={styles.pagination}>
           <span>Mostrando {firstVisible}–{lastVisible} de {filteredProducts.length} produtos</span>
-          <div aria-label="Paginação">
-            <Button
-              variant="icon"
-              aria-label="Página anterior"
-              disabled={currentPage === 1}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
-            >‹</Button>
-            {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (
-              <Button
-                key={number}
-                variant="icon"
-                aria-current={currentPage === number ? 'page' : undefined}
-                className={currentPage === number ? styles.currentPage : ''}
-                onClick={() => setPage(number)}
-              >{number}</Button>
-            ))}
-            <Button
-              variant="icon"
-              aria-label="Próxima página"
-              disabled={currentPage === pageCount}
-              onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
-            >›</Button>
-          </div>
+          <Pagination pagina={currentPage} totalPaginas={pageCount} ariaLabel="Paginação de produtos" onPageChange={setPage} />
         </div>
       </section>
 
@@ -316,7 +295,7 @@ export function ProductsPage({ embedded = false }) {
             </div>
 
             <div className={styles.modalActions}>
-              <Button variant="secondary" disabled={working} onClick={() => { setDeleteError(''); setPendingDelete(null) }}>
+              <Button variant="secondary" autoFocus disabled={working} onClick={() => { setDeleteError(''); setPendingDelete(null) }}>
                 Cancelar
               </Button>
                <Button disabled={working} onClick={() => { void confirmStatus() }}>

@@ -8,6 +8,7 @@ import { createEmptyProductForm } from '../src/pages/produtos/cadastro/model/pro
 import { goToProducts } from '../src/pages/produtos/model/navigation.js'
 import { apiClient } from '../src/shared/api/axios-client.js'
 import { createProduct } from '../src/pages/produtos/cadastro/api/create-product.js'
+import { clearProductCreateOperation, getPendingProductCreateOperation, getProductCreateOperation, markProductChildCreated, markProductChildPending, markProductChildRejected, markProductRootCreated, markProductRootRejected, productCreateFingerprint, startProductCreateOperation } from '../src/pages/produtos/cadastro/model/product-create-operation.js'
 
 // Runs the real compiled JSX and handlers with isolated hooks; no browser or database writes.
 async function compile(path, exports) {
@@ -37,10 +38,11 @@ async function mount(code, name, overrides = {}, props = {}) {
     useEffect(effect) { if (!mounted) effects.push(effect) }, useMemo: (fn) => fn(),
     useNavigate: () => navigate, useLocation: () => ({}), useParams: () => ({ id: '7' }),
     jsx: (type, props, ...children) => ({ type, props: { ...props, children } }), Fragment: 'Fragment',
-     StatusPanel: 'StatusPanel', StatusBadge: 'StatusBadge', Button: 'Button', PageHeader: 'PageHeader', StatCard: 'StatCard',
+    StatusPanel: 'StatusPanel', StatusBadge: 'StatusBadge', Button: 'Button', Pagination: 'Pagination', PageHeader: 'PageHeader', StatCard: 'StatCard', ProductsPage: 'ProductsPage',
     FilterBar: 'FilterBar', TextField: 'TextField', SelectField: 'SelectField',
     styles: {}, PRODUCT_CATEGORIES, PRODUCT_COLORS, PRODUCT_SIZES, PRODUCT_STATUS, formatMoney, productToForm, stockStatus, validateProduct, filterProducts,
     errorMessage, goToProducts, createEmptyProductForm,
+    clearProductCreateOperation, getPendingProductCreateOperation, getProductCreateOperation, markProductChildCreated, markProductChildPending, markProductChildRejected, markProductRootCreated, markProductRootRejected, productCreateFingerprint, startProductCreateOperation,
     productsRepository: { list: async () => [product], get: async () => product },
     window: { addEventListener() {}, removeEventListener() {} },
     FormData: class { constructor(data) { this.data = data } get(key) { return this.data[key] ?? null } },
@@ -89,7 +91,7 @@ test('listagem mostra alerta de falha no modal e só atualiza status após PUT b
 test('paginação, nome/SKU, status e estoque funcionam sobre registros carregados', async () => {
   const rows = Array.from({ length: 7 }, (_, i) => ({ ...product, id: String(i), name: `Produto ${i}`, sku: `SKU-${i}`, stock: i === 6 ? 1 : 12 }))
   const view = await mount(listCode, 'ProductsPage', { productsRepository: { list: async () => rows } })
-  button(view.render(), '2').props.onClick()
+  find(view.render(), (n) => n.type === 'Pagination').props.onPageChange(2)
   assert.ok(find(view.render(), (n) => n.props?.['aria-label'] === 'Editar Produto 6'))
   find(view.render(), (n) => n.type === 'TextField').props.onChange({ target: { value: 'SKU-6' } })
   find(view.render(), (n) => n.props?.id === 'produto-status').props.onChange({ target: { value: 'Ativo' } })
@@ -138,7 +140,7 @@ test('cadastro converte o formulário em JSON válido no POST e navega para o ID
     data: { nome: 'Produto Teste', descricao: 'Malha leve\nLavagem delicada', categoria: 'Camisetas', sku: 'SKU-7', tamanho: 'M', cor: 'Preto', custoMateriaPrima: 25,
       precoVenda: 50, saldoEstoque: 12, estoqueMinimo: 3 },
   })
-  assert.equal(view.navigations[0].url, '/produtos/7'); view.cleanup()
+  assert.equal(view.navigations[0].url, '/estoque/produtos/7'); view.cleanup()
 })
 
 test('detalhe obtém ID do React Router e consulta a API, sem exigir props artificiais', async () => {

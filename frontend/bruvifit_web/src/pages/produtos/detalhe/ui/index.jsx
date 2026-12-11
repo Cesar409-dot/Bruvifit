@@ -280,6 +280,7 @@ function ProductDetailForm({ product: loadedProduct, variants: loadedVariants, n
               <input
                 className={styles.control}
                 value={form.name}
+                placeholder="Nome do produto"
                 onChange={(event) => updateField('name', event.target.value)}
                 required
                 maxLength={45}
@@ -289,6 +290,7 @@ function ProductDetailForm({ product: loadedProduct, variants: loadedVariants, n
               <input
                 className={styles.control}
                 value={form.sku}
+                placeholder="Ex.: CAM-001"
                 onChange={(event) => updateField('sku', event.target.value)}
                  maxLength={45}
               />
@@ -337,6 +339,7 @@ function ProductDetailForm({ product: loadedProduct, variants: loadedVariants, n
                 min="0"
                 step="1"
                 value={form.minimum}
+                placeholder="0"
                 onChange={(event) => updateField('minimum', event.target.value)}
                 required
               />
@@ -356,7 +359,7 @@ function ProductDetailForm({ product: loadedProduct, variants: loadedVariants, n
 
           <Field label="Descrição">
             <textarea className={styles.control} rows={3} maxLength={200} value={form.description}
-              onChange={(event) => updateField('description', event.target.value)} />
+              onChange={(event) => updateField('description', event.target.value)} placeholder="Descreva o produto" />
           </Field>
 
           <p className={styles.formFootnote}>
@@ -502,14 +505,14 @@ function ProductDetailForm({ product: loadedProduct, variants: loadedVariants, n
               <div className={styles.modalBody} id="edit-variant-description">
                 {variantError ? <StatusPanel variante="erro" titulo="Não foi possível salvar a variação.">{variantError}</StatusPanel> : null}
                 <div className={`${styles.formGrid} ${styles.thirds}`}>
-                  <Field label="SKU *"><input autoFocus className={styles.control} required value={variantEditForm.sku} onChange={(event) => setVariantEditForm((current) => ({ ...current, sku: event.target.value }))} /></Field>
+                  <Field label="SKU *"><input autoFocus className={styles.control} required placeholder="Ex.: CAM-001" value={variantEditForm.sku} onChange={(event) => setVariantEditForm((current) => ({ ...current, sku: event.target.value }))} /></Field>
                   <Field label="Tamanho"><input className={`${styles.control} ${styles.readOnly}`} value={variantEditForm.size || '—'} readOnly /></Field>
                   <Field label="Cor"><input className={`${styles.control} ${styles.readOnly}`} value={variantEditForm.color || '—'} readOnly /></Field>
                   <Field label="Estoque atual"><input className={`${styles.control} ${styles.readOnly}`} value={`${variantEditForm.stock} unidades`} readOnly /></Field>
-                  <Field label="Estoque mínimo"><input className={styles.control} type="number" min="0" step="1" value={variantEditForm.minimum} onChange={(event) => setVariantEditForm((current) => ({ ...current, minimum: event.target.value }))} /></Field>
-                  <Field label="Preço de venda *"><input className={styles.control} type="number" min="0" step="0.01" value={variantEditForm.price} onChange={(event) => setVariantEditForm((current) => ({ ...current, price: event.target.value }))} /></Field>
+                  <Field label="Estoque mínimo"><input className={styles.control} type="number" min="0" step="1" placeholder="0" value={variantEditForm.minimum} onChange={(event) => setVariantEditForm((current) => ({ ...current, minimum: event.target.value }))} /></Field>
+                  <Field label="Preço de venda *"><input className={styles.control} type="number" min="0" step="0.01" placeholder="R$ 0,00" value={variantEditForm.price} onChange={(event) => setVariantEditForm((current) => ({ ...current, price: event.target.value }))} /></Field>
                 </div>
-                <Field label="Descrição"><textarea className={styles.control} rows={3} maxLength={200} value={variantEditForm.description} onChange={(event) => setVariantEditForm((current) => ({ ...current, description: event.target.value }))} /></Field>
+                  <Field label="Descrição"><textarea className={styles.control} rows={3} maxLength={200} placeholder="Descreva a variação" value={variantEditForm.description} onChange={(event) => setVariantEditForm((current) => ({ ...current, description: event.target.value }))} /></Field>
               </div>
               <div className={styles.modalActions}><Button variant="outline" size="sm" type="button" onClick={() => { setVariantEdit(null); setVariantEditForm(null); setVariantError('') }} disabled={saving}>Cancelar</Button><Button size="sm" type="submit" disabled={saving}>{saving ? 'Salvando...' : 'Salvar alterações'}</Button></div>
             </form>
@@ -525,11 +528,11 @@ function ProductDetailForm({ product: loadedProduct, variants: loadedVariants, n
               <div className={styles.modalBody}>
                 {variantError ? <StatusPanel variante="erro" titulo="Não foi possível adicionar a variação.">{variantError}</StatusPanel> : null}
                 <div className={`${styles.formGrid} ${styles.thirds}`}>
-                  <Field label="SKU *"><input autoFocus className={styles.control} required value={variantForm.sku} onChange={(event) => { setVariantError(''); setVariantForm((current) => ({ ...current, sku: event.target.value })) }} /></Field>
+                  <Field label="SKU *"><input autoFocus className={styles.control} required placeholder="Ex.: CAM-001" value={variantForm.sku} onChange={(event) => { setVariantError(''); setVariantForm((current) => ({ ...current, sku: event.target.value })) }} /></Field>
                   <Field label="Tamanho"><select className={styles.control} value={variantForm.size} onChange={(event) => setVariantForm((current) => ({ ...current, size: event.target.value }))}><option value="">Selecione</option>{PRODUCT_SIZES.map((size) => <option key={size}>{size}</option>)}</select></Field>
                   <Field label="Cor"><select className={styles.control} value={variantForm.color} onChange={(event) => setVariantForm((current) => ({ ...current, color: event.target.value }))}><option value="">Selecione</option>{PRODUCT_COLORS.map((color) => <option key={color}>{color}</option>)}</select></Field>
-                  <Field label="Saldo inicial"><input className={styles.control} type="number" min="0" step="1" value={variantForm.stock} onChange={(event) => setVariantForm((current) => ({ ...current, stock: event.target.value }))} /></Field>
-                  <Field label="Estoque mínimo"><input className={styles.control} type="number" min="0" step="1" value={variantForm.minimum} onChange={(event) => setVariantForm((current) => ({ ...current, minimum: event.target.value }))} /></Field>
+                  <Field label="Saldo inicial"><input className={styles.control} type="number" min="0" step="1" placeholder="0" value={variantForm.stock} onChange={(event) => setVariantForm((current) => ({ ...current, stock: event.target.value }))} /></Field>
+                  <Field label="Estoque mínimo"><input className={styles.control} type="number" min="0" step="1" placeholder="0" value={variantForm.minimum} onChange={(event) => setVariantForm((current) => ({ ...current, minimum: event.target.value }))} /></Field>
                 </div>
               </div>
               <div className={styles.modalActions}><Button variant="outline" size="sm" type="button" onClick={() => { setVariantModal(false); setVariantError('') }} disabled={saving}>Cancelar</Button><Button size="sm" type="submit" disabled={saving}>{saving ? 'Salvando...' : 'Salvar variação'}</Button></div>
