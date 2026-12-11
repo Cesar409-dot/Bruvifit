@@ -1,4 +1,9 @@
 # Integração real de Produtos
+Validar a raiz e **todas** as linhas com os limites do domínio e duplicatas do lote antes da primeira escrita. Usar identidade estável de linha. Registrar em memória o ID da raiz e os IDs confirmados a cada resposta. Exibir o progresso e o erro junto à linha afetada. Preservar o formulário e permitir corrigir só o pendente. O saldo inicial e o mínimo são inteiros. Preços admitem duas casas. Aplicar [D2](../009-estoque-endpoints/spec.md) também à normalização de nulos e aos detalhes.
+
+Um 409 de SKU confirmado e uma perda de resposta exigem estados diferentes. Na segunda situação, reconciliar com `GET /produtos` e, quando a raiz for conhecida, `GET /produtos/{id}/variantes`. Um único resultado com mesmo nome ou SKU não prova autoria da requisição. Preservar SKU opcional e estado “resultado não confirmado” se faltar prova. A retomada automática inequívoca em todos os casos depende de correlação/idempotência no servidor, conforme [INT-07](../001-padronizacao-frontend/plan.md#dependências-de-servidor).
+
+**Aceite.** Linha inválida em qualquer posição gera zero POSTs. Raiz e primeira filha salvas, segunda rejeitada e corrigida geram apenas a escrita da pendente. Duplo clique, perda da resposta na raiz ou filha, demora de visibilidade e falha da reconciliação não duplicam produto. Navegar ao detalhe confirmado preservando o catálogo embutido e aliases.
 
 > Atualização: o contrato de status descrito neste adendo substitui o fluxo de
 > exclusão física para Produtos. O histórico abaixo registra a implementação

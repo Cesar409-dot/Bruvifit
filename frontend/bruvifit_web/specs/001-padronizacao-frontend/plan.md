@@ -1,5 +1,16 @@
 # Plano de implementação: Padronização técnica do front-end
 
+## Etapas consolidadas
+
+0. Preparação, Spec Kit, diagnóstico dos 11 testes e contratos de servidor — Concluída.
+1. Corrigir P0 (PRO-01 e VEN-02) e estabilizar QA — Bloqueada por autorização.
+2. Componentes compartilhados, filtros, datas, estados e sessão.
+3. Filtros e formulários por módulo.
+4. Finalizar todos os módulos, preservando os que não foram nomeados.
+5. Implementar D1–D6 e D8. D7 adiado.
+6. Arquitetura, integrações, aliases, acessibilidade e responsividade.
+7. Homologação desktop, 390px, exportações e regressões.
+
 **Branch:** `001-padronizacao-frontend` | **Data:** 2026-10-29 | **Spec:** `spec.md`
 
 ## Resumo

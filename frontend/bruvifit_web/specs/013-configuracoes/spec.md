@@ -1,4 +1,5 @@
 # Configurações da própria conta
+O código atual consulta e salva `habilitadas` em `GET/PUT /api/auth/me/notificacoes-email`. A remoção do convite D6 abrange exclusivamente o cadastro de funcionários. O sino, os e-mails operacionais e a preferência individual continuam ativos. O switch de alerta interno reflete o comportamento fixo do sistema. Após erro ou DTO não booleano na leitura de e-mail, oferecer repetir consulta e manter valor desconhecido, com gravação bloqueada até leitura válida. Associar erro da confirmação de senha ao campo correto. Testar carregamento, falha, atualização confirmada e alternância da visibilidade das três senhas. O trecho histórico sobre dois interruptores inativos antecede esta integração.
 
 Requisitos e autorização: solicitação do usuário em 26/11/2026. O escopo inclui
 frontend e backend, prevalecendo sobre o limite anterior de frontend do AGENTS.md.

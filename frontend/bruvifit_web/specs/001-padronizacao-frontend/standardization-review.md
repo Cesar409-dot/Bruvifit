@@ -26,3 +26,13 @@ Filtros, tabelas, botoes locais e formularios de Funcionarios nao foram migrados
 - O shell ativo usa React Router e os componentes compartilhados; o legado em `src/app` e `src/widgets` permanece fora desta refatoracao.
 - O Financeiro permanece com Chart.js, conforme `specs/002-chartjs-financeiro`.
 - Tokens duplicados e conflitos de nomenclatura continuam pendentes conforme `visual-guidelines.md`.
+
+## Registro de continuidade — auditoria 2026-12-01
+
+A execução foi confrontada novamente com o diagnóstico original. A suíte atual tem 123 testes aprovados, mas isso valida modelos, adapters e regressões textuais; não substitui homologação visual nem integração com contas/backend reais. A matriz individual e o cálculo conservador de conclusão estão em [auditoria-conclusao-2026-12-01.md](./auditoria-conclusao-2026-12-01.md).
+
+O próximo marco recomendado é validar D1, D2, D3, D5 e D6 com os contratos responsáveis, enquanto as pendências exclusivamente de front-end (componentes compartilhados, filtros, estados, foco e acessibilidade) são concluídas. D7 continua adiado e não houve alteração de permissões. Nenhuma mudança funcional foi feita nesta auditoria.
+
+## Execução da Etapa 2 — 2026-12-01
+
+Foram padronizados botões/links, campos, intervalos de data, paginação e estados de notificação. O shell recebeu ajustes responsivos para tablet/mobile; breadcrumbs e links ativos da sidebar foram corrigidos para acessibilidade. A validação automatizada terminou com 123/123 testes, lint, build e `git diff --check` aprovados. UI-07 mantém uma pendência explícita: aplicar trap de foco completo aos modais legados. A Etapa 3 não foi iniciada.

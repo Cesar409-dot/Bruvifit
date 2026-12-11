@@ -1,4 +1,11 @@
 # Integração de Vendas
+**VEN-02 é P0.** O rascunho em memória, a revisão e o estado do Router pertencem ao usuário e ao ciclo de autenticação que os originaram. Invalidar ao sair, trocar de conta ou perder a sessão. Durante renovação suspender o uso até confirmar a mesma identidade e linhagem. Preservar a chave e o conteúdo de uma tentativa legítima para repetir a mesma operação. Navegação pelo histórico, resposta atrasada ou nova sessão da mesma conta não recupera rascunho encerrado. Manter o fluxo sem persistência de dados pessoais no armazenamento do navegador.
+
+Na listagem, selecionar cliente por ID mantendo a busca textual livre. Datas invertidas preservam a consulta anterior. Datas do mesmo dia são válidas. Prazo de pagamento do pedido continua pontual.
+
+**D3.** A geração de receita automática de uma venda e seus efeitos pertencem ao servidor. Cancelar venda elegível compensa apenas a baixa realmente realizada e ainda não revertida, cancela os lançamentos pendentes associados, preserva pedido e pagamentos efetivados e deixa estorno como operação separada. Reenvio ou falha intermediária não duplica nenhuma dessas operações. A UI envia uma única intenção de cancelamento, respeita restrições do serviço e exibe os efeitos confirmados após reler o detalhe. Os contratos antigos que bloqueiam todo financeiro ativo ou assumem faturamento exclusivamente posterior são a linha de base. Restrições não abrangidas pela decisão, como o estado entregue, devem continuar explícitas.
+
+**Aceite.** Testar repetição e concorrência da mesma operação, pedido sem baixa, reversão prévia, falha intermediária, pendentes e efetivados no mesmo pedido. Conferir os registros após a operação em ambiente de testes. Conferir rascunho, revisão, troca de conta, expiração, renovação legítima e reenvio isoladamente. Ver [INT-04](../001-padronizacao-frontend/plan.md#dependências-de-servidor).
 
 ## Requisitos e aceitação autorizados
 

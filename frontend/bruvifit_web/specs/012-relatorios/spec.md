@@ -1,4 +1,9 @@
 # Relatórios reais e downloads
+Manter Vendas (início, fim, pagamento e categoria), Estoque (fornecedor por ID e nível), Financeiro (status) e Produtos (categoria e margem mínima/máxima). As etiquetas dos cartões derivam dessas opções reais. Remover promessas de depósito, conta, centro de custo e marca. O relatório de Estoque também segue [D2](../009-estoque-endpoints/spec.md). A filtragem e os cálculos no servidor preservam sua autoridade.
+
+Validar datas, ordem, números finitos e faixas numéricas/percentuais antes de consultar. Preservar os limites do respectivo domínio e os extremos opcionais já aceitos. Inversão mantém resultado, totais, página e filtro aplicado, com erro junto ao campo. Aplicar/limpar validamente volta à primeira página. Rascunho não dispara busca em blur. Uma data única é válida. O piso temporal do Dashboard não se aplica.
+
+**Aceite.** Com mais de dez linhas, exportar todas as linhas elegíveis a partir da página 2. Alterar um campo sem aplicar, inclusive para um intervalo inválido, não altera o recorte exportado. Comparar totais, ordenação, cabeçalhos e filtros na mesma base estável. Preservar PDF de Vendas/Financeiro, CSV de Estoque/Produtos e o CSV de Vendas construído sobre a prévia integral. Prévia e exportação do servidor são leituras distintas: se a base mudar entre elas, filtros iguais não garantem um snapshot idêntico. Para paridade exata sob escrita concorrente, ver INT-08 no [plano](../001-padronizacao-frontend/plan.md#dependências-de-servidor).
 
 Requisito autorizado: preservar os quatro cards em /relatorios; Gerar abre /relatorios/{vendas,estoque,financeiro,produtos}; Exportar baixa imediatamente PDF/CSV correspondente. Telas usam shell, componentes, CSS e tokens existentes, conforme constituição e visual-guidelines. Pedido explícito autoriza backend e telas além do escopo frontend local. Sem commits, push ou DDL.
 

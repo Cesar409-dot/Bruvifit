@@ -1,4 +1,15 @@
 # Integração de Estoque
+| Ordem de avaliação | Resultado de negócio |
+|---|---|
+| Saldo ausente | Não informado |
+| Saldo zero, inclusive se o mínimo for nulo | Sem estoque |
+| Saldo positivo e mínimo ausente | Não informado |
+| Saldo positivo menor ou igual ao mínimo | Estoque baixo |
+| Saldo acima do mínimo | Normal |
+
+Preservar o status cadastral em propriedade distinta. Produtos inativos não geram alertas de estoque baixo. Um estoque real igual a zero continua uma quantidade conhecida. Adotar uma função de domínio compartilhada nos consumidores locais, preservando o mapeamento de valores do filtro da API, como `Baixo`, para a legenda da UI. Aplicar ao catálogo, histórico/detalhe quando exibirem classificação, tabela, totais e badges. Dashboard, Relatórios e Notificações calculados pelo servidor requerem o mesmo critério. Preservar a preferência de e-mail e o episódio de alerta já existente. A análise de concorrência, pendências e repetição está em [INT-02](../001-padronizacao-frontend/plan.md#dependências-de-servidor).
+
+**Aceite.** Testes de fronteira com saldo 0, 4, 5, 6 e mínimo 5, com saldo/mínimo desconhecidos e com SKU inativo. Não contar zero simultaneamente como baixo. Troca de página não altera a classificação. Repetir leitura e sincronização do mesmo episódio não duplica a notificação. O teste que hoje considera igualdade normal deve passar a refletir D2.
 
 ## Escopo autorizado e critérios de aceitação
 

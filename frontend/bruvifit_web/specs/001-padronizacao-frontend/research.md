@@ -1,6 +1,28 @@
 # Diagnóstico e decisões de pesquisa
 
+## Linha de base e investigação dos 11 testes
+
+Em 2026-12-01, a suíte registrou 147 testes, 136 aprovados e 11 falhas. Lint passou e o build passou com aviso de bundle grande. As falhas combinam mocks e expectativas antigas de sessão, fixture de senha incompatível com D6, aliases antigos de Produtos, avaliação rasa de componentes e um teste de preferências que não expande o componente real. O resultado orienta testes, sem alterar código nesta etapa.
+
+## Dependências de servidor
+
+| ID | Regra | Endpoint atual | Comportamento atual e esperado | DTOs/validações | Legado | Critérios e testes |
+|---|---|---|---|---|---|---|
+| INT-01 | D1 | dashboard gerencial | 7/28/90 hoje; esperado início/fim SP, hoje inclusivo, sem futuro | Map atual e datas validadas | aliases preservados | cartões, séries e exportação na mesma janela |
+| INT-02 | D2 | estoque/alertas | divergência em zero e mínimo nulo; esperado zero sem estoque, positivo até mínimo baixo | helper único | alertas históricos | fronteiras, inativo sem notificação |
+| INT-03 | D3 | financeiro | request atual rejeita pendente; esperado manual/automático e vínculos explícitos | FinanceiroRequest/Response condicionais | legado classificado | transação e idempotência |
+| INT-04 | D3 | pedidos/{id}/cancelar | percorre itens; esperado compensar uma vez e cancelar pendências | PedidoComItens e versão | cancelado sem nova mutação | repetição e parcial |
+| INT-05 | D5 | usuários | concorrência sem trava coletiva; esperado proteção no servidor | UsuarioRequest, hash preservado | vínculos impedem exclusão | último admin e própria conta |
+| INT-06 | D6 | auth/me e auth/me/senha | esperado criação com senha e edição sem trocar credencial | senha forte sem hash na resposta | convite removido | criação, edição e troca própria |
+| INT-07 | PRO-01 | produtos | POST sem idempotência e SKU nulo; esperado pré-validação e retomada | ProdutoRequest e chave futura | IDs e aliases mantidos | retry desconhecido bloqueado |
+| INT-08 | Relatórios | /relatorios/* | exportação pode ler versão diferente; snapshot apenas se exigido | DTOs atuais | sem novas dimensões | conjunto aplicado coerente |
+| INT-09 | VEN-02 | pedidos/com-itens | rascunho global; esperado dono por usuário e sessão | PedidoComItensRequest | aliases preservados | recarga, retry e troca de conta |
+
+FRONT cobre UI e acessibilidade. BACK cobre regras, transações, DTOs, ACL e concorrência. INTEGRAÇÃO cobre contratos, sessão, retries, exportações e fixtures.
+
 ## Baseline
+
+O bloco abaixo preserva a fotografia histórica registrada no início do trabalho. Na repetição de 2026-12-01, lint passou, build passou com aviso de bundle grande e a suíte completa ficou em 136/147.
 
 Executado antes das alterações:
 

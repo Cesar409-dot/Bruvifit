@@ -1,4 +1,18 @@
 # Integração Financeiro
+O Financeiro admite receitas e despesas manuais, com ou sem venda, e receitas automáticas cuja venda de origem é obrigatória e imutável. A origem deve ser explícita: vínculo por si só não distingue um manual vinculado de um automático. Manuais admitem edição e exclusão conforme permissão e integridade. Automáticos vinculados não admitem exclusão nem troca da venda. Cancelamento preserva o registro e histórico. Efetivado significa recebido em receita ou pago em despesa. Preservar precisão decimal, coerência com o total da venda e prevenção de faturamento indevido em concorrência.
+
+| Campo | Pendente | Efetivado |
+|---|---|---|
+| Descrição, tipo (receita/despesa), valor | Obrigatórios | Obrigatórios |
+| Vencimento | Obrigatório | Opcional |
+| Efetivação | Ausente | Obrigatória |
+| Forma de pagamento | Opcional | Obrigatória |
+| Venda de origem | Opcional em manual, obrigatória em automático | Mesma regra |
+| Observações | Opcional | Opcional |
+
+A situação cancelada continua consultável. O servidor distingue competência, vencimento e efetivação. Uma mudança de status atualiza os campos habilitados, rótulos e payload coerentemente. Validar no servidor os mesmos limites e a compatibilidade de tipo/status. Preservar histórico e leitura de categorias, vínculos e campos antigos. O contrato atual não expõe descrição, vencimento, observações ou origem e recusa pendente. Até sua evolução, a UI só oferece operações persistíveis e informa a limitação. Os textos abaixo sobre obrigatoriedade, exclusão por simples vínculo e faturamento manual descrevem versões anteriores.
+
+**Aceite de integração.** Criar/consultar manuais de ambos os tipos, com/sem venda, pendentes e efetivados. Verificar rejeição de data de efetivação em pendente, valor inválido, perda de precisão, exclusão de automático e alteração de sua origem. Verificar uma receita automática por operação legítima e totais corretos após falha/reenvio. A API de Vendas coordena baixa, cancelamento de pendências e preservação de pagamentos. Ver [Vendas](../010-vendas-endpoints/spec.md) e [INT-03/04](../001-padronizacao-frontend/plan.md#dependências-de-servidor).
 
 ## Correção obrigatória de formulário e consolidado
 

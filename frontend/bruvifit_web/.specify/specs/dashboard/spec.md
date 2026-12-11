@@ -1,4 +1,13 @@
 # Integração real — requisito vigente (25/11/2026)
+**Alvo de integração.** Substituir as janelas 7/28/90 e histórico aberto por Data inicial e Data final. Interpretar datas civis em `America/Sao_Paulo`. Início mínimo 01/01/2026, fim máximo hoje, ambos obrigatórios, iguais permitidos. Inicialização e “Limpar filtros” usam primeiro dia do mês corrente e hoje, inclusive, e repõem categoria e pagamento padrão. “Aplicar” confirma o rascunho após validação. Intervalo inválido mantém o resultado e não consulta a API. O piso temporal é exclusivo deste Dashboard.
+
+| Escopo | Métricas/campos do snapshot | Aceite |
+|---|---|---|
+| Dentro do período | Faturamento, nº de vendas e ticket médio (`metrics`), evolução, participação por categoria e total de itens, Top 5 mais vendidos, Top 3 por margem e vendas por dia da semana | Mesmo intervalo inclusivo, categoria e pagamento em todas as consultas derivadas. Preservar os pedidos elegíveis, rateios, denominadores, desempates e zeros da série. O ranking de margem usa o cadastro atual, mas só entram os produtos vendidos no recorte e o faturamento da linha é o do recorte. |
+| Situação atual | `stock.products/units/empty/low` e `activeAlerts` do usuário | Respeitar visibilidade e D2. Alterar data de venda não muda esses valores sobre a mesma base. Opções de categoria e pagamento são metadados. |
+| Janela própria | `lowTurnover` e `limitations.turnover` | Conservar a janela independente de 30 dias incluindo hoje, com os critérios de idade e saldo documentados abaixo. A falta de data confiável de cadastro mantém a métrica indisponível e explicada. |
+
+Hoje `DashboardController.gerencial` aceita `dias`, `categoria` e `formaPagamento` e já delega duas datas ao serviço. É necessária publicação do contrato de intervalo na **mesma** rota. Enviar datas ao controller antigo poderia resultar num histórico completo apresentado como filtrado. Contrato proposto, compatibilidade, limites de dia e testes em [INT-01](../../../specs/001-padronizacao-frontend/plan.md#dependências-de-servidor). Homologar com relógio fixo, primeiro dia do mês, virada de dia UTC/São Paulo, limites, mesmo dia e estoque invariável. A descrição posterior das janelas antigas registra a versão existente antes de D1.
 
 A solicitação atual substitui as restrições anteriores de dados demonstrativos.
 Preservar layout, branch e alterações locais. Sem commit, push ou escrita no banco.

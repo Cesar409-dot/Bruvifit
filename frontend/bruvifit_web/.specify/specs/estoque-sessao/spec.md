@@ -1,4 +1,5 @@
 # Estoque, perfil e sessão — requisito aprovado
+Conservar as rotas canônicas de Estoque/Produtos, os aliases e o catálogo embutido acordados nesta spec. As regras [VEN-02](../../../specs/010-vendas-endpoints/spec.md) e [D8](../../../specs/001-padronizacao-frontend/spec.md) passam a orientar o ciclo de sessão e as páginas de exemplos. A proteção de produção inclui acesso direto às vitrines de Clientes e Funcionários e preserva as confirmações reais de cadastro. A regra de estoque em vigor para finalização é [D2](../../../specs/009-estoque-endpoints/spec.md).
 
 Unificação exclusivamente visual: endpoints e domínio Produtos continuam intactos.
 Menu contém Estoque; /produtos redireciona para /estoque; novos caminhos

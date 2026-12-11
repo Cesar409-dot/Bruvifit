@@ -1,5 +1,31 @@
 # Especificação: Padronização técnica do front-end
 
+## Decisões vigentes desta revisão
+
+Esta revisão incorpora D1–D8 e os limites V1 aprovados. D7 permanece adiado e não altera permissões, ACLs, matriz de rotas ou regras de acesso. D8 vale apenas para showcases de desenvolvimento e testes, com bloqueio em produção. A Etapa 0 está concluída documentalmente. A implementação começa somente após autorização da Etapa 1.
+
+As integrações de servidor são dependências explícitas. O contrato mínimo, compatibilidade com legado, DTOs, validações, critérios e testes estão em research.md.
+
+## Limites de datas e filtros
+
+Datas civis usam America/Sao_Paulo, com início mínimo em 2026-01-01, padrão do primeiro dia do mês atual até hoje inclusive e rejeição de datas futuras. Início igual ao fim é válido. Aplicar substitui o preset e limpar remove somente o filtro aplicado. Entrada inválida não dispara consulta nem substitui resultados válidos anteriores.
+
+| Módulo | Página | Filtro | Tipo | Componente atual | Componente recomendado | Comportamento | Dependência de API |
+|---|---|---|---|---|---|---|---|
+| Dashboard | /dashboard | início/fim | date | presets 7/28/90 | DateRangeFields | janela aprovada, hoje incluso | INT-01 |
+| Clientes | /clientes | nome, UF, última compra, inativos | text/select/date/checkbox | campos soltos | FilterBar + DateRangeFields | busca por nome e janela válida | clientes |
+| Estoque | /estoque | produto, categoria, tamanho, cor, status | text/select | inputs locais | FilterBar | métricas e lista na mesma janela | estoque |
+| Histórico | /estoque/historico | produto/SKU, datas, origem, variação, responsável | text/date/select | inputs locais | FilterBar + DateRangeFields | preservar semântica de variação | estoque |
+| Vendas | /vendas | datas, status, cliente, pagamento | date/select/text | campos locais | FilterBar + DateRangeFields | cliente por nome, página 1 ao aplicar | pedidos/clientes |
+| Financeiro | /financeiro | texto, competência, tipo, situação | text/date/select | campos locais | FilterBar + DateRangeFields | manual e automático conforme D3 | financeiro |
+| Fornecedores | /fornecedores | nome/razão, CNPJ, status, UF | text/select | campos locais | FilterBar | consulta por identificador | fornecedores |
+| Funcionários | /funcionarios | texto, cargo, status | text/select | campos locais | FilterBar | respeitar D5/D6 | usuários |
+| Relatórios | /relatorios/* | conforme relatório | date/select/number | filtros por página | FilterBar compartilhada | exportar somente o conjunto aplicado | INT-08 condicional |
+
+## Funcionários e configurações
+
+D5 exige inativação para contas com histórico, exclusão somente sem vínculos, proteção da própria conta e preservação do último administrador ativo mesmo sob concorrência. D6 permite criação administrativa com senha inicial forte e edição sem senha sem substituir a credencial. O próprio usuário pode alterar sua senha em configurações. Convite, sucesso por URL direta e e-mail de convite não fazem parte do fluxo aprovado.
+
 **Branch:** `001-padronizacao-frontend`  
 **Criado:** 2026-10-29  
 **Status:** Em execução incremental  
