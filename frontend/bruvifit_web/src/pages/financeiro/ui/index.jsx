@@ -23,6 +23,8 @@ import { StatusBadge } from "../../../components/ui/StatusBadge.jsx";
 import { TextField } from "../../../components/ui/TextField.jsx";
 import { Pagination } from "../../../components/ui/Pagination.jsx";
 import { StatusPanel } from "../../../components/ui/StatusPanel.jsx";
+import { DateRangeFields } from "../../../components/ui/DateRangeFields.jsx";
+import { validateDateRange } from "../../../components/ui/date-range.js";
 import { useFinanceiro } from "../model/use-financeiro.js";
 import { formaPagamento, initialFilters, montarDashboard, periodoFinanceiro } from "../model/financeiro.js";
 import {
@@ -286,12 +288,8 @@ function FinanceDashboard() {
   const aplicarFiltros = (event) => {
     event.preventDefault();
     const { inicio, fim } = periodoFinanceiro(draftFilters);
-    if (inicio && fim && inicio > fim) {
-      setFilterError(
-        "A data inicial deve ser anterior ou igual à data final.",
-      );
-      return;
-    }
+    const dateValidation = validateDateRange(inicio, fim);
+    if (dateValidation) { setFilterError(dateValidation); return; }
     setFilterError("");
     setAppliedFilters(draftFilters);
     setPagina(1);
@@ -304,15 +302,7 @@ function FinanceDashboard() {
     setPagina(1);
   };
 
-  const atualizarStartDate = (event) => {
-    const startDate = event.target.value;
-    setDraftFilters((current) => ({
-      ...current,
-      startDate,
-      endDate:
-        current.endDate && current.endDate < startDate ? "" : current.endDate,
-    }));
-  };
+  const atualizarData = (key, value) => setDraftFilters((current) => ({ ...current, [key]: value }));
 
   const { resumo, evolucao, formasPagamento, linhas } = useMemo(
     () => montarDashboard(registros, appliedFilters), [registros, appliedFilters],
@@ -347,33 +337,11 @@ function FinanceDashboard() {
                 id="financeiro-busca"
                 label="Pesquisar lançamentos"
                 type="search"
+                placeholder="Categoria ou descrição"
                 value={draftFilters.search}
                 onChange={(event) => setDraftFilters((current) => ({ ...current, search: event.target.value }))}
               />
-              <TextField
-                id="financeiro-data-inicial"
-                label="Data inicial"
-                type="date"
-                max="9999-12-31"
-                value={draftFilters.startDate}
-                onChange={atualizarStartDate}
-                erro={filterError}
-              />
-              <TextField
-                id="financeiro-data-final"
-                label="Data final"
-                type="date"
-                max="9999-12-31"
-                min={draftFilters.startDate || undefined}
-                value={draftFilters.endDate}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({
-                    ...current,
-                    endDate: event.target.value,
-                  }))
-                }
-                erro={filterError}
-              />
+              <DateRangeFields start={draftFilters.startDate} end={draftFilters.endDate} startKey="startDate" endKey="endDate" onChange={atualizarData} />
               <SelectField
                 id="financeiro-tipo"
                 label="Tipo"
@@ -404,6 +372,7 @@ function FinanceDashboard() {
                 {pagamentos.map((forma) => <option key={forma}>{forma}</option>)}
               </SelectField>
             </FilterBar>
+            {filterError ? <StatusPanel variante="erro" titulo="Confira os filtros" role="alert">{filterError}</StatusPanel> : null}
           </Card>
 
           {carregando ? (

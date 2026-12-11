@@ -12,11 +12,11 @@ import { labelTipo, montarLancamento } from '../model/financeiro.js';
 import styles from './index.module.css';
 
 const fields = [
-  { name: 'categoria', label: 'Categoria', obrigatorio: true, maxLength: 45 },
-  { name: 'valor', label: 'Valor (R$)', obrigatorio: true, inputMode: 'decimal', maxLength: 11 },
+  { name: 'categoria', label: 'Categoria', obrigatorio: true, maxLength: 45, placeholder: 'Ex.: aluguel ou venda' },
+  { name: 'valor', label: 'Valor (R$)', obrigatorio: true, inputMode: 'decimal', maxLength: 11, placeholder: 'R$ 0,00' },
   { name: 'dataCompetencia', label: 'Data de competência', type: 'date', obrigatorio: true },
   { name: 'dataRecebimento', label: 'Data de recebimento', type: 'date', obrigatorio: true },
-  { name: 'situacao', label: 'Situação', obrigatorio: true, maxLength: 45 },
+  { name: 'situacao', label: 'Situação', obrigatorio: true, maxLength: 45, placeholder: 'Ex.: Pago' },
   { name: 'formaPagamento', label: 'Forma de pagamento', obrigatorio: true },
   { name: 'pedidoId', label: 'Pedido vinculado', obrigatorio: true },
 ];
@@ -194,7 +194,7 @@ function Lancamento({ modo, id }) {
                   </div>
                   <div className={styles.lancamentoActions}>
                     <Button variant="secondary" disabled={ocupado} onClick={() => voltar()}>Cancelar</Button>
-                    <Button type="submit" loading={ocupado} disabled={!opcoes || pedidos.length === 0}>Salvar</Button>
+                    <Button type="submit" loading={ocupado} loadingLabel="Salvando…" disabled={!opcoes || pedidos.length === 0}>Salvar</Button>
                   </div>
                 </form>
               </Card>
@@ -225,7 +225,7 @@ function Lancamento({ modo, id }) {
                     setConfirmar(false);
                     setErroAcao('');
                   }}>Cancelar</Button>
-                  <Button disabled={ocupado} onClick={excluir}>{ocupado ? 'Excluindo…' : 'Confirmar exclusão'}</Button>
+                  <Button loading={ocupado} loadingLabel="Excluindo…" disabled={ocupado} onClick={excluir}>Confirmar exclusão</Button>
                 </div>
               </Card>
             )}
