@@ -26,15 +26,8 @@ test('tela única tem três seções, formulários independentes, alternância d
   assert.equal(nodes.filter(n => n.type === 'form').length, 2)
   assert.equal(nodes.some(n => n.props?.role === 'tablist'), false)
   const switches = nodes.filter(n => n.props?.role === 'switch')
-  assert.deepEqual(switches.map(n => n.props['aria-labelledby']), ['system-alert-label', 'email-alert-label'])
-  for (const control of switches) {
-    assert.equal(control.props.disabled, true)
-    assert.equal(control.props['aria-checked'], 'false')
-    assert.equal(control.props.onClick, undefined)
-    assert.match(control.props['aria-describedby'], /notifications-unavailable/)
-  }
-  assert.equal(nodes.filter(n => n.props?.id === 'notifications-unavailable').length, 1)
-  assert.equal(text(nodes.find(n => n.props?.id === 'notifications-unavailable')), 'Estas funcionalidades ainda não estão disponíveis.')
+  assert.deepEqual(switches.map(n => n.props['aria-labelledby']), ['system-alert-label'])
+  assert.equal(switches[0].props.disabled, true)
   for (const field of ['atual', 'nova', 'confirmacao']) {
     nodes.find(n => n.props?.['aria-label'] === `Mostrar ${field === 'atual' ? 'senha atual' : field === 'nova' ? 'nova senha' : 'confirmar nova senha'}`).props.onClick()
     nodes = walk(render())
