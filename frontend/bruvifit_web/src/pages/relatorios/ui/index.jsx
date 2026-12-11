@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Download, FileBarChart2, FileText, RotateCcw } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.jsx'
+import { ButtonLink } from '../../../components/ui/ButtonLink.jsx'
 import { Card } from '../../../components/ui/Card.jsx'
 import { PageHeader } from '../../../components/layout/PageHeader.jsx'
 import { StatusPanel } from '../../../components/ui/StatusPanel.jsx'
+import { DateRangeFields } from '../../../components/ui/DateRangeFields.jsx'
+import { todayLocalDate, validateDateRange } from '../../../components/ui/date-range.js'
 import { reportTypes, reportFilters, formatReportValue } from '../model/reports-model.js'
 import { useReportData, useReportDownload } from '../model/use-reports.js'
 import { session } from '../../../shared/auth/session.js'
@@ -55,7 +58,8 @@ export function ReportDetail({ type }) {
   const [validation, setValidation] = useState('')
   function apply(event) {
     event.preventDefault()
-    if (draft.inicio && draft.fim && draft.inicio > draft.fim) { setValidation('Data inicial deve ser anterior ou igual à final.'); return }
+    const dateValidation = validateDateRange(draft.inicio, draft.fim, { max: todayLocalDate() })
+    if (dateValidation) { setValidation(dateValidation); return }
     setValidation(''); setPage(1); data.apply(draft)
   }
   const reset = () => { setDraft({}); setPage(1); setValidation(''); data.apply({}) }
@@ -64,11 +68,11 @@ export function ReportDetail({ type }) {
   const currentPage = Math.min(page, pageCount)
   return <div className={styles.page}>
     <PageHeader titulo={report.title} subtitulo="Relatórios / Dados do sistema"
-      acoes={<><Link to="/relatorios"><Button variant="secondary">Voltar aos relatórios</Button></Link>{type !== 'vendas' ? <Button onClick={() => download.download(type, data.filters)} disabled={data.loading || Boolean(data.error) || Boolean(download.busy)} aria-busy={Boolean(download.busy)}><Download size={17} aria-hidden="true" /> Baixar {report.export}</Button> : null}</>} />
+      acoes={<><ButtonLink to="/relatorios" variant="secondary">Voltar aos relatórios</ButtonLink>{type !== 'vendas' ? <Button onClick={() => download.download(type, data.filters)} disabled={data.loading || Boolean(data.error) || Boolean(download.busy)} aria-busy={Boolean(download.busy)}><Download size={17} aria-hidden="true" /> Baixar {report.export}</Button> : null}</>} />
     <Card titulo="Filtros" className={styles.formCard}><form onSubmit={apply}>
-      <div className={styles.fieldsGrid}>{reportFilters[type].map((field) => <label className={styles.field} htmlFor={'report-' + field.key} key={field.key}>
+      <div className={styles.fieldsGrid}>{reportFilters[type].some((field) => field.type === 'date') ? <DateRangeFields start={draft.inicio} end={draft.fim} max={todayLocalDate()} onChange={(key, value) => setDraft((d) => ({ ...d, [key]: value }))} /> : null}{reportFilters[type].filter((field) => field.type !== 'date').map((field) => <label className={styles.field} htmlFor={'report-' + field.key} key={field.key}>
         <span>{field.label}</span>
-        {field.type ? <input id={'report-' + field.key} type={field.type} step={field.type === 'number' ? '0.01' : undefined} value={draft[field.key] || ''} onChange={(event) => setDraft((d) => ({ ...d, [field.key]: event.target.value }))} />
+        {field.type ? <input id={'report-' + field.key} type={field.type} placeholder={field.type === 'number' ? 'Ex.: 20' : undefined} step={field.type === 'number' ? '0.01' : undefined} value={draft[field.key] || ''} onChange={(event) => setDraft((d) => ({ ...d, [field.key]: event.target.value }))} />
           : <select id={'report-' + field.key} value={draft[field.key] || ''} onChange={(event) => setDraft((d) => ({ ...d, [field.key]: event.target.value }))}><option value="">Todos</option>{result?.options[field.key]?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
       </label>)}</div>
        <div className={styles.actions}>

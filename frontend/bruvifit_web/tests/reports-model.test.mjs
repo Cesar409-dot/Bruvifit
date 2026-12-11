@@ -6,6 +6,7 @@ import { apiClient } from '../src/shared/api/axios-client.js'
 import { canAccessReport } from '../src/shared/auth/permissions.js'
 import { buildReportCsvFile, reportTypes, reportFilters, formatReportValue } from '../src/pages/relatorios/model/reports-model.js'
 import { reportsApi, reportFilename, reportError, reportFormats } from '../src/pages/relatorios/api/reports-api.js'
+import { todayLocalDate, validateDateRange } from '../src/components/ui/date-range.js'
 
 const adapter = apiClient.defaults.adapter
 afterEach(() => { apiClient.defaults.adapter = adapter })
@@ -72,8 +73,10 @@ function mount(code, name, overrides = {}, props = {}) {
     useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial; return [states[i], (v) => { states[i] = typeof v === 'function' ? v(states[i]) : v }] },
     useNavigate: () => (path) => navigations.push(path), useParams: () => ({ tipo: 'vendas' }), useReportData: () => base, useReportDownload: () => ({ busy: '', error: '', notice: '', download() {} }),
     session: { getUser: () => ({ role: 'ADMINISTRADOR' }) }, canAccessReport,
-    jsx: (type, props, ...children) => ({ type, props: { ...props, children } }), React: { Fragment: 'Fragment' }, Link: 'Link', Navigate: 'Navigate', Button: 'Button', Card: 'Card', PageHeader: 'PageHeader', StatusPanel: 'StatusPanel',
+    jsx: (type, props, ...children) => ({ type, props: { ...props, children } }), React: { Fragment: 'Fragment' }, Link: 'Link', ButtonLink: 'ButtonLink', Navigate: 'Navigate', Button: 'Button', Card: 'Card', PageHeader: 'PageHeader', StatusPanel: 'StatusPanel',
     Download: 'Download', FileBarChart2: 'FileBarChart2', FileText: 'FileText', RotateCcw: 'RotateCcw', styles: {}, reportTypes, reportFilters, formatReportValue, buildReportCsvFile, ...overrides,
+    DateRangeFields: 'DateRangeFields',
+    todayLocalDate, validateDateRange,
   }
   const components = new Function(...Object.keys(deps), code)(...Object.values(deps))
   return { render: () => { cursor = 0; return components[name](props) }, navigations }
@@ -103,7 +106,7 @@ test('tela usa indicadores globais do servidor, pagina sem recalcular e exporta 
   pdfButton.props.onClick()
   csvButton.props.onClick()
   assert.deepEqual(downloads, [['pdf', 'vendas', filters], ['csv', 'vendas', base.data]])
-  find(view.render(), (n) => n.props?.id === 'report-inicio').props.onChange({ target: { value: '2026-11-01' } })
+  find(view.render(), (n) => n.type === 'DateRangeFields').props.onChange('inicio', '2026-11-01')
   find(view.render(), (n) => n.type === 'form').props.onSubmit({ preventDefault() {} })
   assert.deepEqual(applications[0], { inicio: '2026-11-01' })
 })
