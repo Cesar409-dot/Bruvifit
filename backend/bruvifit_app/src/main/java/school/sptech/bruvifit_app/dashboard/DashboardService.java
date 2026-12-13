@@ -320,7 +320,7 @@ public class DashboardService {
         var stock=consultas.query("""
             SELECT COUNT(*) products, CASE WHEN COUNT(*)=COUNT(p.saldo_estoque) THEN COALESCE(SUM(p.saldo_estoque),0) ELSE NULL END units,
               COALESCE(SUM(CASE WHEN p.saldo_estoque=0 THEN 1 ELSE 0 END),0) AS `empty`,
-              COALESCE(SUM(CASE WHEN p.saldo_estoque IS NOT NULL AND p.estoque_minimo IS NOT NULL AND p.saldo_estoque<=p.estoque_minimo THEN 1 ELSE 0 END),0) low
+              COALESCE(SUM(CASE WHEN p.ativo=1 AND p.saldo_estoque>0 AND p.estoque_minimo IS NOT NULL AND p.saldo_estoque<=p.estoque_minimo THEN 1 ELSE 0 END),0) low
             FROM produto p
             """ + filtroResponsavel,params).get(0);
         var result=new LinkedHashMap<String,Object>();

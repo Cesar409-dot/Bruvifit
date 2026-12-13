@@ -29,8 +29,10 @@ class DashboardIntegrationTest {
         @org.springframework.context.annotation.Bean javax.sql.DataSource dataSource() {
             var ds=new org.springframework.jdbc.datasource.DriverManagerDataSource("jdbc:h2:mem:dashboard-isolated;MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
             var jdbc=new JdbcTemplate(ds);
+            jdbc.execute("CREATE TABLE IF NOT EXISTS usuario(id INT PRIMARY KEY,email VARCHAR(45) NOT NULL)");
+            jdbc.update("INSERT INTO usuario(id,email) SELECT 1,'user' WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE id=1)");
             jdbc.execute("CREATE TABLE IF NOT EXISTS cliente(id INT PRIMARY KEY,nome VARCHAR(50),ativo INT)");
-            jdbc.execute("CREATE TABLE IF NOT EXISTS produto(id INT PRIMARY KEY,nome VARCHAR(50),categoria VARCHAR(50),ativo INT,preco_venda DECIMAL(10,2),margem_percentual DECIMAL(10,2),saldo_estoque INT,estoque_minimo INT,produto_pai_id INT)");
+            jdbc.execute("CREATE TABLE IF NOT EXISTS produto(id INT PRIMARY KEY,nome VARCHAR(50),categoria VARCHAR(50),ativo INT,preco_venda DECIMAL(10,2),margem_percentual DECIMAL(10,2),saldo_estoque INT,estoque_minimo INT,produto_pai_id INT,responsavel_id INT)");
             jdbc.execute("CREATE TABLE IF NOT EXISTS pedido(id INT PRIMARY KEY,cliente_id INT,usuario_id INT,status VARCHAR(50),valor_total DECIMAL(10,2),data_pedido TIMESTAMP,forma_pagamento VARCHAR(50))");
             jdbc.execute("CREATE TABLE IF NOT EXISTS item_pedido(id INT PRIMARY KEY,pedido_id INT,produto_id INT,quantidade INT,preco_unitario DECIMAL(10,2),subtotal DECIMAL(10,2))");
             jdbc.execute("CREATE TABLE IF NOT EXISTS alerta(id INT PRIMARY KEY)");
@@ -47,7 +49,7 @@ class DashboardIntegrationTest {
     @BeforeEach void fixtures() throws Exception {
         try(var c=jdbc.getDataSource().getConnection()) { assertTrue(c.getMetaData().getURL().startsWith("jdbc:h2:mem:")); }
         jdbc.update("INSERT INTO cliente(id,nome,ativo) VALUES(91900,'Cliente',1)");
-        jdbc.update("INSERT INTO produto(id,nome,categoria,ativo,preco_venda,saldo_estoque,estoque_minimo) VALUES(91001,'A','A',1,999,2,3),(91002,'B','B',1,999,0,3),(91003,'C','A',0,999,3,3)");
+        jdbc.update("INSERT INTO produto(id,nome,categoria,ativo,preco_venda,saldo_estoque,estoque_minimo,responsavel_id) VALUES(91001,'A','A',1,999,2,3,1),(91002,'B','B',1,999,0,3,1),(91003,'C','A',0,999,3,3,1)");
         jdbc.update("UPDATE produto SET margem_percentual=CASE id WHEN 91001 THEN 60 WHEN 91002 THEN 48 ELSE 75 END");
         jdbc.update("UPDATE produto SET produto_pai_id=91001 WHERE id=91002");
         for(int i=0;i<4;i++) {
@@ -76,7 +78,7 @@ class DashboardIntegrationTest {
         assertEquals(before,jdbc.queryForObject("SELECT COUNT(*) FROM alerta",Long.class));
     }
     @Test void margemEmpatesZeroAusenteNegativaEProdutosNaoVendidos() {
-        jdbc.update("INSERT INTO produto(id,nome,categoria,ativo,margem_percentual) VALUES(91004,'D','A',1,60),(91005,'E','A',1,60),(91006,'F','Z',1,0),(91007,'G','Z',1,NULL),(91008,'H','Z',1,-1)");
+        jdbc.update("INSERT INTO produto(id,nome,categoria,ativo,margem_percentual,responsavel_id) VALUES(91004,'D','A',1,60,1),(91005,'E','A',1,60,1),(91006,'F','Z',1,0,1),(91007,'G','Z',1,NULL,1),(91008,'H','Z',1,-1,1)");
         for(int id=91004;id<=91008;id++) jdbc.update("INSERT INTO item_pedido(id,pedido_id,produto_id,quantidade,preco_unitario,subtotal) VALUES(?,92001,?,?,0,0)",id+10000,id,id<91006?10:1);
         var ranked=(List<Map<String,Object>>)service.getGerencial(hoje.minusDays(28),hoje.minusDays(1),null,null).get("margins");
         assertEquals(List.of(91004,91005,91001),ranked.stream().map(p->p.get("id")).toList());
